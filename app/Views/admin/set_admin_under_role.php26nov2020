@@ -1,0 +1,169 @@
+<style>
+.container form 
+{
+    max-width: 100% ! important;
+}
+</style>
+<form action="<?php echo base_url(); ?>admin/insert_select_representatives" method="post" accept-charset="utf-8"  role="form" enctype="multipart/form-data">
+	<div class="col-md-12">
+		<div class="col-md-6">
+			<div class="form-container">
+				<h3 class="description_title">Connect Admin To Representatives</h3>
+				<fieldset class="scheduler-border">
+					<div class="control-group">
+						<div class="form-group">
+							<label>Select Representatives User</label>
+							<select name="user_name" class="form-control">
+								<option value="">Select Representatives</option>
+								<?php
+									foreach($all_under_user_list as $all_under_user_list1)
+									{
+								?>
+									<option value="<?php echo $all_under_user_list1->id; ?>"><?php echo $all_under_user_list1->username; ?></option>
+								<?php } ?>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<input type="hidden" name="admin_id" value="<?php echo $_SESSION['logged_in']['userid']; ?>" />
+							<input type="hidden" name="role_name" value="<?php echo $_SESSION['logged_in']['role']; ?>" />
+							<input name="btn_submit" type="submit" class="btn btn-info" value="Submit" style="margin: 15px;">
+						</div>
+					</div>
+				</fieldset>	
+			</div>
+		</div>
+	</div>
+</form>
+<br/>
+<form action="<?php echo base_url(); ?>admin/insert_select_showroom_user" method="post" accept-charset="utf-8"  role="form" enctype="multipart/form-data">
+	<div class="col-md-12">
+		<div class="col-md-6">
+			<div class="form-container">
+				<h3 class="description_title">Connect Showroom To Representatives</h3>
+				<fieldset class="scheduler-border">
+					<div class="control-group">
+						<div class="form-group">
+							<label>Select Showroom User</label>
+							<select name="showroom_user_id" class="form-control">
+								<option value="">Select Showroom</option>
+								<?php
+									foreach($all_showroom_user_list as $all_showroom_user_list1)
+									{
+								?>
+									<option value="<?php echo $all_showroom_user_list1->id; ?>"><?php echo $all_showroom_user_list1->username; ?></option>
+								<?php } ?>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Select Representatives User</label>
+							<select name="representatives_name" class="form-control">
+								<option value="">Select Representatives</option>
+								<?php
+									foreach($all_under_user_list as $all_under_user_list1)
+									{
+								?>
+									<option value="<?php echo $all_under_user_list1->id; ?>"><?php echo $all_under_user_list1->username; ?></option>
+								<?php } ?>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<input type="hidden" name="role_name" value="<?php echo $_SESSION['logged_in']['role']; ?>" />
+							<input name="btn_submit" type="submit" class="btn btn-info" value="Submit" style="margin: 15px;">
+						</div>
+					</div>
+				</fieldset>	
+			</div>
+		</div>
+	</div>
+</form>
+
+
+<br/>
+<form action="<?php echo base_url(); ?>admin/insert_select_dealer_user" method="post" accept-charset="utf-8"  role="form" enctype="multipart/form-data">
+	<div class="col-md-12">
+		<div class="col-md-6">
+			<div class="form-container">
+				<h3 class="description_title">Connect Dealer To Representatives</h3>
+				<fieldset class="scheduler-border">
+					<div class="control-group">
+						<div class="form-group">
+							<label>Select Dealer User</label>
+							<select name="dealer_user_id" class="form-control">
+								<option value="">Select Dealer</option>
+								<?php
+									foreach($all_dealers_user_list as $all_dealers_user_list1)
+									{
+								?>
+									<option value="<?php echo $all_dealers_user_list1->id; ?>"><?php echo $all_dealers_user_list1->username; ?></option>
+								<?php } ?>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Select Representatives User</label>
+							<select name="representatives_name" class="form-control">
+								<option value="">Select Representatives</option>
+								<?php
+									foreach($all_under_user_list as $all_under_user_list1)
+									{
+								?>
+									<option value="<?php echo $all_under_user_list1->id; ?>"><?php echo $all_under_user_list1->username; ?></option>
+								<?php } ?>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<input type="hidden" name="role_name" value="<?php echo $_SESSION['logged_in']['role']; ?>" />
+							<input name="btn_submit" type="submit" class="btn btn-info" value="Submit" style="margin: 15px;">
+						</div>
+					</div>
+				</fieldset>	
+			</div>
+		</div>
+	</div>
+</form>
+
+<br/>
+<form action="<?php echo base_url(); ?>admin/insert_select_dealer_to_showroom" method="post" accept-charset="utf-8"  role="form" enctype="multipart/form-data">
+	<div class="col-md-12">
+		<div class="col-md-6">
+			<div class="form-container">
+				<h3 class="description_title">Connect Dealer To Showroom</h3>
+				<fieldset class="scheduler-border">
+					<div class="control-group">
+						<div class="form-group">
+							<label>Select Dealer User</label>
+							<select name="dealer_user_id" class="form-control">
+								<option value="">Select Dealer</option>
+								<?php
+									foreach($all_dealers_user_list as $all_dealers_user_list1)
+									{
+								?>
+									<option value="<?php echo $all_dealers_user_list1->id; ?>"><?php echo $all_dealers_user_list1->username; ?></option>
+								<?php } ?>
+							</select>
+						</div>
+						<div class="form-group">
+							<label>Select Showroom User</label>
+							<select name="showroom_name" class="form-control">
+								<option value="">Select Showroom</option>
+								<?php
+									foreach($all_showroom_user_list as $all_showroom_user_list1)
+									{
+								?>
+									<option value="<?php echo $all_showroom_user_list1->id; ?>"><?php echo $all_showroom_user_list1->username; ?></option>
+								<?php } ?>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<input type="hidden" name="role_name" value="<?php echo $_SESSION['logged_in']['role']; ?>" />
+							<input name="btn_submit" type="submit" class="btn btn-info" value="Submit" style="margin: 15px;">
+						</div>
+					</div>
+				</fieldset>	
+			</div>
+		</div>
+	</div>
+</form>

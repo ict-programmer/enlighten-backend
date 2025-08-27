@@ -1,0 +1,67 @@
+
+  <!-- Right side column. Contains the navbar and content of the page -->
+  <div class="content-wrapper">
+
+	<!-- Main content -->
+	<section class="content" style="padding-top:40px;">
+	  <!-- Main row -->
+	  <div class="row">
+		<div class="col-xs-12">
+			<div class="box">
+				<div class="box-header">
+				  <h3 class="box-title">List Order</h3>
+				</div><!-- /.box-header -->
+			<table id="example1" class="table table-bordered table-striped">
+							<thead>
+								<!--tr>
+									<th colspan="1" style="vertical-align: middle;text-align: center;">
+										<?php
+											$user_id = $_SESSION['logged_in']['userid'];
+											$user_data = $this->Admin_Model->edit_select_user($user_id);
+											$user_image = @$user_data[0]->image;
+										?>
+										
+										<?php if($user_image != ""){ ?>
+												<img src="<?php echo site_url(); ?>/assets/user_img/<?php echo $user_image; ?>" style="width: 115px;">
+										<?php }else{	?>
+												<img src="<?php echo base_url(); ?>assets/new_design/dummy-image.png" style="width: 85px;">
+										<?php } ?>		
+										
+									</th>
+									<th colspan="2" style="text-align: center;">Commission Admin</th>
+									<th colspan="" style="text-align: center;">Profit</th>
+								</tr-->
+								<tr>	
+									<th>Order ID</th>
+									<th>Customer Name</th>
+									<th>Order Date</th>
+									<th>Order Amount</th>
+									<?php if($_SESSION['logged_in']['role'] == "representatives"){ ?>
+									<th>Rep Commission</th>
+									<?php }?>
+									 <th>Affiliate Commission</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach($users as $val){?>
+								 <tr>
+								 	 <td><?php echo $val['id'];?></td> 
+								 	 <td><?php echo $val['name'];?></td> 
+								 	 <td><?php echo formatted_date($val['created_at']);?></td> 
+								 	 <td><?php echo '$'.$val['order_amount'];?></td> 
+								 	 <?php if($_SESSION['logged_in']['role'] == "representatives"){?>
+								 	 <td><?php echo '$'.$val['rep_comm'];?></td> 
+									<?php }?>
+									<td><?php echo '$'.$val['aff_comm'];?></td> 
+								 </tr>
+								<?php } ?>
+							</tbody>
+						</table>
+			  </div><!-- /.box -->
+		  </div>
+	  </div><!-- /.row (main row) -->
+
+	</section><!-- /.content -->
+  </div><!-- /.content-wrapper -->
+  
+</div><!-- ./wrapper -->

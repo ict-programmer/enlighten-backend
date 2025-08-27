@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>AdminLTE 2 | Dashboard</title>
+    <meta content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' name='viewport'>
+    <!-- Bootstrap 3.3.2 -->
+    <link href="<?php echo base_url(); ?>assets/new_design/bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />    
+    <!-- FontAwesome 4.3.0 -->
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" />    
+    <!-- Theme style -->
+    <link href="<?php echo base_url(); ?>assets/new_design/dist/css/AdminLTE.min.css" rel="stylesheet" type="text/css" />
+    <!-- AdminLTE Skins. Choose a skin from the css/skins 
+         folder instead of downloading all of them to reduce the load. -->
+    <link href="<?php echo base_url(); ?>assets/new_design/dist/css/skins/_all-skins.min.css" rel="stylesheet" type="text/css" />
+	<!-- DATA TABLES -->
+    <link href="<?php echo base_url(); ?>assets/new_design/plugins/datatables/dataTables.bootstrap.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body class="skin-blue" onload="window.print();">
+<style>
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+	  html, body {
+		width: 210mm;
+		height: 297mm;
+	  }
+      .col-md-4, .col-md-6
+      , .col-md-12 {
+           float: left;               
+      }
+
+      .col-md-12 {
+           width: 100%;
+      }
+
+       .col-md-6 {
+            width: 50%;
+       }
+
+       .col-md-4 {
+            width: 33.33333333333333%;
+       }          
+}
+.table-bordered>thead>tr>th, .table-bordered>tbody>tr>th, .table-bordered>tfoot>tr>th, .table-bordered>thead>tr>td, .table-bordered>tbody>tr>td, .table-bordered>tfoot>tr>td, .table-bordered{border: 1px solid #d2d6de;}
+//.custom_order_product_description_cls{height: 292px;overflow-y: scroll;}
+.custom_hover_class{cursor:pointer;}
+.custom_hover_class:hover{transform: scale(1.1);transition: 1s;}
+.custom_img_size_cls{height: 150px;width: auto;margin: 0 auto;display: table;}
+</style>
+
+<div class="content-wrapper" style="min-height: 948px;">
+	<!-- Main content -->
+	<section class="content">
+	   <div class="row"> 
+		<div class="col-md-12">
+			<div class="box box-primary" style="float:left;padding: 8px 0 8px 0;">		
+				<div class="col-md-4 custom_order_bill_form_cls">
+					<div class="box-header">
+					  <h3 class="box-title">Bill To :</h3>
+					</div>
+					<div class="form-group">
+					  Name : <?php $bill_name = json_decode($order_data['0']['bill_to_name']); echo $bill_name['0'];  ?>
+					</div>
+					<div class="form-group">
+					  Address : <?php $bill_address = json_decode($order_data['0']['bill_to_address']); echo $bill_address['0'];  ?>
+					</div>
+					<div class="form-group">
+					  Email : <?php $bill_email = json_decode($order_data['0']['bill_to_email']); echo $bill_email['0'];  ?>
+					</div>
+					<div class="form-group">
+					  Phone : <?php $bill_phone = json_decode($order_data['0']['bill_to_phone']); echo $bill_phone['0'];  ?>
+					</div>
+				</div>
+				<div class="col-md-4 custom_order_bill_form_cls">
+					<div class="box-header">
+					  <h3 class="box-title">Ship To :</h3>
+					</div>
+					<div class="form-group">
+					  Name : <?php $ship_to_name = json_decode($order_data['0']['ship_to_name']); echo $ship_to_name['0'];  ?>
+					</div>
+					<div class="form-group">
+					  Address : <?php $ship_to_address = json_decode($order_data['0']['ship_to_address']); echo $ship_to_address['0'];  ?>
+					</div>
+					<div class="form-group">
+					  Email : <?php $ship_to_email = json_decode($order_data['0']['ship_to_email']); echo $ship_to_email['0'];  ?>
+					</div>
+					<div class="form-group">
+					  Phone : <?php $ship_to_phone = json_decode($order_data['0']['ship_to_phone']); echo $ship_to_phone['0'];  ?>
+					</div>
+				</div>
+				<!--<div class="col-md-4">
+					<div class="box-header">
+					  <h3 class="box-title"> </h3>
+					</div>
+					<div class="form-group">
+					  Purchase Order Name : <?php echo $last_quote_data['0']->purchase_order_name;  ?>
+					</div>
+					<div class="form-group">
+					  Invoice Number : <?php echo $last_quote_data['0']->invoice_number;  ?>
+					</div>
+				</div>-->
+			</div>
+		</div>	
+		<div class="col-md-12">
+			<div class="col-md-6" style="padding-left: 0;">
+				<div class="box box-primary custom_order_product_description_cls" style="float:left;padding: 20px 0;">
+					<div class="col-md-12" style="margin-bottom:20px;">
+						<div class="col-md-6" style="padding: 0;">
+							<h4 style="text-align:center" class="custom_img_name_cls"><?php $product_img_name = json_decode($order_data['0']['product_img_name']); echo $product_img_name['0'];  ?></h4>
+							<img src="<?php $product_img_src = json_decode($order_data['0']['product_img_src']); echo $product_img_src['0'];  ?>" class="custom_img_url_cls custom_img_size_cls">
+							
+						</div>
+						<div class="col-md-6" style="padding-right: 0;">
+							<div class="box-header">
+							  <h3 class="box-title">Inventory Form</h3>
+							</div>
+							  <div class="box-body">
+								<div class="form-group">
+								  <label for="exampleInputEmail1">Inventory : </label>
+								  <?php $inventory_val = json_decode($order_data['0']['inventory_val']); echo $inventory_val['0'];  ?>
+								</div>
+							  </div><!-- /.box-body -->
+							
+						</div>
+					</div>
+					<!--<div class="col-md-12">
+						<div class="col-md-6" style="padding: 0;">
+							<img class="custom_hover_class custom_img_size_cls" src="<?php echo $last_quote_data['0']->product_img_src;  ?>">
+						</div>
+						<div class="col-md-6" style="padding-right: 0;">
+							<div class="box-header">
+							  <h3 class="box-title">Product Details</h3>
+							</div>
+							<div class="item" style="padding: 10px;">
+								  <a href="#" class="name">
+										<?php echo $last_quote_data['0']->product_img_name;  ?>
+								  </a>
+								  <br/>
+								 <?php echo $last_quote_data['0']->product_description_val;  ?>
+						   </div>
+						   <input type="hidden" name="product_description_val" value="There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour">
+						</div>
+					</div>-->
+				</div>	
+			</diV>
+			<div class="col-md-6" style="padding-left:0px;">
+	
+			 <div class="box box-primary" style="float:left;padding: 5px 5px 5px 5px;">
+			 <div class="job_name_cls" style="padding: 0 2px 3px;">
+ 				<b>Job Name</b> : <?php $job_name = json_decode($order_data['0']['job_name']); echo $job_name['0'];  ?>
+	 		</div>
+					<table class="table table-bordered custom_cart_cls">
+						<thead>
+							<tr>
+							  <!-- <th>SKU</th> -->
+							  <th>Cabinets Name</th>
+							  <!-- <th>Cabinets Color</th> -->
+							  <th>Cabinets Description</th>
+							  <th>Weight</th>
+							  <th>Price</th>
+							  <th>Quantity</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php
+								$all_total = "0";
+								$replaceString = array('"',']','[','LBL');
+								$finalCartWeight = str_replace($replaceString,'', $order_data['0']['cart_product_weight']);
+								$room_data = json_decode($order_data['0']['room_data']);
+								foreach($room_data as $key => $val)
+								{
+									?><tr><th colspan="6"><?php echo $key; ?></th></tr><?php
+									$sku_val = $val->product_sku;
+									$weight_val = $val->product_weight;
+									$cost_val = $val->product_cost;
+									$cabinets_id_val = $val->product_cabinets_id;
+									$checkbox_val1 = $val->checkbox_val1;
+									$checkbox_val2 = $val->checkbox_val2;
+									$cabinet_quantity = $val->product_quantity;
+									$cabinet_color = $val->product_cabinets_color;
+									$cabinet_description = $val->product_cabinets_description;
+									
+									$count_sku = count($sku_val);
+									$cart_product = array();
+									for($i=0;$i<$count_sku;$i++)
+									{
+										$cart_product[$i]['sku'] = $sku_val[$i];
+										$cart_product[$i]['weight'] = $weight_val[$i];
+										$cart_product[$i]['cost'] = $cost_val[$i];
+										$cart_product[$i]['cabinets_id'] = $cabinets_id_val[$i];
+										$cart_product[$i]['product_quantity'] = $cabinet_quantity[$i];
+										$cart_product[$i]['cabinet_color'] = $cabinet_color[$i];
+										$cart_product[$i]['cabinet_description'] = $cabinet_description[$i];
+									}
+
+									foreach($cart_product as $cart_product1)
+									{
+										$all_total = $all_total + $cart_product1['cost'] * $cart_product1['product_quantity'];
+										$q1="SELECT * from cabinets_product where sku = '".$cart_product1['sku']."'";
+										$query1 =$this->db->query($q1);
+										$results = $query1->result_array();
+										
+										$cab_name="SELECT * from cabinets_name where id = '".$results['0']['cabinets_name']."'";
+										$cab_name_query =$this->db->query($cab_name);
+										$cab_results = $cab_name_query->result_array();
+										?>
+											<tr>
+											  <td><?php echo $cart_product1['sku']; ?></td>
+											  <!-- <td><?php //echo $cab_results['0']['cabinets_name']; ?></td> -->
+											  <td><?php echo $cart_product1['cabinet_description']; ?></td>
+											 <!--  <td><?php //echo $cart_product1['cabinet_color']; ?></td> -->
+											  <td><?php echo $cart_product1['weight']." lbs"; ?></td>
+											  <td><?php echo "$".$cart_product1['cost']; ?></td>
+											  <td><?php echo $cart_product1['product_quantity']; ?></td>
+											</tr>
+										<?php
+									}		
+								}	
+								 ?>
+						</tbody>
+						<tfoot>
+							<?php 
+									$sales_tax_percentage = $order_data['0']['sales_tax'];
+							 ?>
+							<tr>
+ 								<th colspan="2">Sub Total</th>
+ 								<td><?php echo $finalCartWeight." lbs"; ?></td>
+								<td><?php echo "$".number_format($all_total,2); ?></td>
+								<td></td>
+							</tr>
+							
+							<tr>
+ 								<th colspan="2">Shipping</th>
+								<th>-</th>
+								<th>-</th>
+								<th></th>
+							</tr>
+							
+							<tr>
+								<th colspan="2">Sales Tax (<?php echo $sales_tax_percentage; ?>%)</th>
+								<th>-</th>
+								<td>
+									<?php
+										$sales_tax =  ( ($all_total * $sales_tax_percentage) / 100);
+
+										$sales_tax = number_format($sales_tax, 2);
+
+										echo "$".$sales_tax;
+									?>
+								</td>
+								<td></td>
+							</tr>
+							<tr>
+								<th colspan="2">Grand Total</th>
+								<td><?php echo $finalCartWeight." lbs"; ?></td>
+								<td>
+									<?php 
+										$grand_total = $all_total + $sales_tax ;
+
+										echo "$".number_format($grand_total,2);
+									?>
+								</td>
+								<td></td>
+							</tr>
+							
+							
+							
+						</tfoot>
+					</table>
+					 <div class="order_comment_cls" style="padding: 0 2px 3px;">
+		 				<b>Comment</b> : <?php $order_comment = json_decode($order_data['0']['order_comment']); echo $order_comment['0'];  ?>
+			 		</div>
+			  </div>
+			</div>  
+		</div>
+	   </div>   <!-- /.row -->
+	</section><!-- /.content -->
+</div>
+
+	<!-- jQuery 2.1.3 -->
+    <script src="<?php echo base_url(); ?>assets/new_design/plugins/jQuery/jQuery-2.1.3.min.js"></script>
+    <!-- jQuery UI 1.11.2 -->
+    <script src="https://code.jquery.com/ui/1.11.2/jquery-ui.min.js" type="text/javascript"></script>
+    <!-- Bootstrap 3.3.2 JS -->
+    <script src="<?php echo base_url(); ?>assets/new_design/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>    
+    <!-- AdminLTE App -->
+    <script src="<?php echo base_url(); ?>assets/new_design/dist/js/app.min.js" type="text/javascript"></script>
+	<!-- DATA TABES SCRIPT -->	
+	<script src="<?php echo base_url(); ?>assets/new_design/plugins/datatables/jquery.dataTables.js" type="text/javascript"></script>
+	<script src="<?php echo base_url(); ?>assets/new_design/plugins/datatables/dataTables.bootstrap.js" type="text/javascript"></script>
+	<script>
+	window.onafterprint = function(event) {
+		window.location.href = '<?php echo base_url(); ?>admin/teamcabinets_dashboard'
+	};
+	</script>
+ </body>
+</html>

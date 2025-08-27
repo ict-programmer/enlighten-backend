@@ -1,0 +1,390 @@
+
+  <!-- Right side column. Contains the navbar and content of the page -->
+  <div class="content-wrapper">
+
+	<!-- Main content -->
+	<section class="content" style="padding-top:40px;">
+	  <!-- Main row -->
+	  <div class="row">
+		<div class="col-xs-12">
+			<div class="box">
+				<div class="box-header">
+				  <h3 class="box-title">List Order</h3>
+				</div><!-- /.box-header -->
+				<div class="box-body">
+					<?php if(!empty($login_user_orders_list1)){ 
+						$user_id = $_SESSION['logged_in']['userid'];	
+						$get_parent_id="SELECT `parent_id` from user_register where id = '".$user_id."'";
+						$get_parent_query =$this->db->query($get_parent_id);
+						$get_parent_result = $get_parent_query->result_array();	
+						if($get_parent_result['0']['parent_id'] == "0")
+						{
+					?>
+						<table id="example1" class="table table-bordered table-striped">
+							<thead>
+								<tr>
+									<th colspan="1" style="vertical-align: middle;text-align: center;">
+										<?php
+											$user_id = $_SESSION['logged_in']['userid'];
+											$user_data = $this->Admin_Model->edit_select_user($user_id);
+											$user_image = @$user_data[0]->image;
+										?>
+										
+										<?php if($user_image != ""){ ?>
+												<img src="<?php echo site_url(); ?>/assets/user_img/<?php echo $user_image; ?>" style="width: 115px;">
+										<?php }else{	?>
+												<img src="<?php echo base_url(); ?>assets/new_design/dummy-image.png" style="width: 85px;">
+										<?php } ?>		
+										
+									</th>
+									<th colspan="8" style="text-align: center;">Commission Admin</th>
+									<th colspan="4" style="text-align: center;">Profit</th>
+								</tr>
+								<tr>	
+									<th style="text-align: center;">Rep Name</th>
+									<th style="text-align: center;">Date</th>
+									<th style="text-align: center;">Rep Or Affiliate</th>
+									<th style="text-align: center;">Gross sale</th>
+									<th style="text-align: center;">S\H Cost</th>
+									<th style="text-align: center;">Tx Collected</th>
+									<th style="text-align: center;">Cabinet Cost</th>
+									<th style="text-align: center;">Rep Sold</th>
+									<th style="text-align: center;">Affiliate</th>
+									<th style="text-align: center;">Affiliate</th>
+									<th style="text-align: center;">Team</th>
+									<th style="text-align: center;">Rep</th>
+									<th style="text-align: center;">Affiliate</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php
+									if(!empty($login_user_orders_list1))
+									{
+										foreach($login_user_orders_list1 as $all_order_data1)
+										{
+											$cart_total = json_decode($all_order_data1->all_cart_total);
+											$price = $cart_total['0'];
+											
+											$user_id = $all_order_data1->user_id;
+											$user_data="SELECT * from user_register where id = '".$user_id."'";
+											$user_data_res =$this->db->query($user_data);
+											$user_results = $user_data_res->result_array();
+											
+											/**/
+											 $user_data_child="SELECT * from user_register where parent_id = '".$user_id."'";
+											$user_data_res_child =$this->db->query($user_data_child);
+											$user_results_child = $user_data_res_child->result_array();
+											/**/
+								?>
+								<tr>
+									<td>Order # <?php echo $all_order_data1->id; ?></td>
+									<td><?php echo $all_order_data1->created_at; ?></td>
+									<td>
+										<?php								
+										 echo $user_results['0']['username']; 
+										 /*if(!empty($user_results_child)){
+											 foreach($user_results_child as $child_user){
+												 echo $child_user['first_name']." ".$child_user['first_name'].", <br/>";
+											 }
+										 }*/
+										 ?>
+										
+									</td>
+									<td><?php echo $price; ?></td>
+									<td></td>
+									<td>
+										<?php
+											$cnt = ($price*$all_order_data1->sales_tax)/100;
+											echo number_format((float)$cnt, 2, '.', '');
+										?>
+									</td>
+									<td>
+										<?php
+											//$cnt1 = ($price*16.5)/100;
+											$cnt1 = ($price*22)/100;
+											echo number_format((float)$cnt1, 2, '.', ''); 
+										?>
+									</td>
+									<td>
+										<?php
+											$cnt2 = ($price*20)/100;
+											echo number_format((float)$cnt2, 2, '.', '');
+										?>
+									</td>
+									<td><?php 
+										if($user_results_child[0]){
+											echo $user_results_child[0]['user_type']."<br/>";
+											if($user_results_child[0]['user_type'] == "dealers"){
+												$cnt2 = ($price*30)/100;
+												echo number_format((float)$cnt2, 2, '.', '');
+											}elseif($user_results_child[0]['user_type'] == "showrooms"){
+											$cnt2 = ($price*22)/100;
+												echo number_format((float)$cnt2, 2, '.', '');
+											}
+											
+																			
+										}
+									?></td>
+									<td>
+										<?php 
+											if($user_results_child[1]){
+												echo $user_results_child[1]['user_type']."<br/>";
+												if($user_results_child[1]['user_type'] == "dealers"){
+													$cnt2 = ($price*30)/100;
+													echo number_format((float)$cnt2, 2, '.', '');
+												}elseif($user_results_child[1]['user_type'] == "showrooms"){
+												$cnt2 = ($price*22)/100;
+													echo number_format((float)$cnt2, 2, '.', '');
+												}
+												
+																				
+											}
+										?>
+									</td>
+									<td><?php echo number_format((float)$cnt2 - $cnt1, 2, '.', ''); ?></td>
+									<td></td>
+									<td></td>
+								</tr>
+								<?php } } ?>
+							</tbody>
+						</table>
+					<?php
+						}else{ ?>
+						<table id="example1" class="table table-bordered table-striped">
+							<thead>
+								<tr>
+									<th colspan="1" style="vertical-align: middle;text-align: center;">
+										<?php
+											$user_id = $_SESSION['logged_in']['userid'];
+											$user_data = $this->Admin_Model->edit_select_user($user_id);
+											$user_image = @$user_data[0]->image;
+										?>
+										
+										<?php if($user_image != ""){ ?>
+												<img src="<?php echo site_url(); ?>/assets/user_img/<?php echo $user_image; ?>" style="width: 115px;">
+										<?php }else{	?>
+												<img src="<?php echo base_url(); ?>assets/new_design/dummy-image.png" style="width: 85px;">
+										<?php } ?>		
+										
+									</th>
+									<th colspan="6" style="text-align: center;">Commission Admin</th>
+									<th colspan="3" style="text-align: center;">Profit</th>
+								</tr>
+								<tr>	
+									<th style="text-align: center;">Rep Name</th>
+									<th style="text-align: center;">Date</th>
+									<th style="text-align: center;">Rep Or Affiliate</th>
+									<th style="text-align: center;">Gross sale</th>
+									<th style="text-align: center;">S\H Cost</th>
+									<th style="text-align: center;">Tx Collected</th>
+									<th style="text-align: center;">Cabinet Cost</th>
+									<th style="text-align: center;">Team</th>
+									<th style="text-align: center;">Rep</th>
+									<th style="text-align: center;">Affiliate</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php
+									if(!empty($login_user_orders_list1))
+									{
+										foreach($login_user_orders_list1 as $all_order_data1)
+										{
+											$cart_total = json_decode($all_order_data1->all_cart_total);
+											$price = $cart_total['0'];
+											
+											$user_id = $all_order_data1->user_id;
+											$user_data="SELECT * from user_register where id = '".$user_id."'";
+											$user_data_res =$this->db->query($user_data);
+											$user_results = $user_data_res->result_array();
+											
+											/**/
+											 $user_data_child="SELECT * from user_register where parent_id = '".$user_id."'";
+											$user_data_res_child =$this->db->query($user_data_child);
+											$user_results_child = $user_data_res_child->result_array();
+											/**/
+								?>
+								<tr>
+									<td>Order # <?php echo $all_order_data1->id; ?></td>
+									<td><?php echo $all_order_data1->created_at; ?></td>
+									<td>
+										<?php								
+										 echo $user_results['0']['username']; 
+										 /*if(!empty($user_results_child)){
+											 foreach($user_results_child as $child_user){
+												 echo $child_user['first_name']." ".$child_user['first_name'].", <br/>";
+											 }
+										 }*/
+										 ?>
+										
+									</td>
+									<td><?php echo $price; ?></td>
+									<td></td>
+									<td>
+										<?php
+											$cnt = ($price*$all_order_data1->sales_tax)/100;
+											echo number_format((float)$cnt, 2, '.', '');
+										?>
+									</td>
+									<td>
+										<?php
+											//$cnt1 = ($price*16.5)/100;
+											$cnt1 = ($price*22)/100;
+											echo number_format((float)$cnt1, 2, '.', ''); 
+										?>
+									</td>
+									<td><?php //echo number_format((float)$cnt2 - $cnt1, 2, '.', ''); ?>-</td>
+									<td></td>
+									<td></td>
+								</tr>
+								<?php } } ?>
+							</tbody>
+						</table>
+					<?php } }else{ ?>
+					<table id="example1" class="table table-bordered table-striped">
+						<thead>
+							<tr>
+								<th colspan="1" style="vertical-align: middle;text-align: center;">
+									<?php
+										$user_id = $_SESSION['logged_in']['userid'];
+										$user_data = $this->Admin_Model->edit_select_user($user_id);
+										$user_image = @$user_data[0]->image;
+									?>
+									
+									<?php if($user_image != ""){ ?>
+											<img src="<?php echo site_url(); ?>/assets/user_img/<?php echo $user_image; ?>" style="width: 115px;">
+									<?php }else{	?>
+											<img src="<?php echo base_url(); ?>assets/new_design/dummy-image.png" style="width: 85px;">
+									<?php } ?>		
+									
+								</th>
+								<th colspan="8" style="text-align: center;">Commission Admin</th>
+								<th colspan="4" style="text-align: center;">Profit</th>
+							</tr>
+							<tr>	
+								<th style="text-align: center;">Rep Name</th>
+								<th style="text-align: center;">Date</th>
+								<th style="text-align: center;">Rep Or Affiliate</th>
+								<th style="text-align: center;">Gross sale</th>
+								<th style="text-align: center;">S\H Cost</th>
+								<th style="text-align: center;">Tx Collected</th>
+								<th style="text-align: center;">Cabinet Cost</th>
+								<th style="text-align: center;">Rep Sold</th>
+								<th style="text-align: center;">Affiliate</th>
+								<th style="text-align: center;">Affiliate</th>
+								<!-- <th style="text-align: center;">Team</th> -->
+								<th style="text-align: center;">Rep</th>
+								<th style="text-align: center;">Affiliate</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php
+								if(!empty($login_user_orders_list))
+								{
+									foreach($login_user_orders_list as $all_order_data1)
+									{
+										$cart_total = json_decode($all_order_data1->all_cart_total);
+										$price = $cart_total['0'];
+										
+										$user_id = $all_order_data1->user_id;
+										$user_data="SELECT * from user_register where id = '".$user_id."'";
+										$user_data_res =$this->db->query($user_data);
+										$user_results = $user_data_res->result_array();
+										
+										/**/
+										 $user_data_child="SELECT * from user_register where parent_id = '".$user_id."'";
+										$user_data_res_child =$this->db->query($user_data_child);
+										$user_results_child = $user_data_res_child->result_array();
+										/**/
+							?>
+							<tr>
+								<td>Order # <?php echo $all_order_data1->id; ?></td>
+								<td><?php echo $all_order_data1->created_at; ?></td>
+								<td>
+									<?php								
+									 echo $user_results['0']['username']; 
+									 /*if(!empty($user_results_child)){
+										 foreach($user_results_child as $child_user){
+											 echo $child_user['first_name']." ".$child_user['first_name'].", <br/>";
+										 }
+									 }*/
+									 ?>
+									
+								</td>
+								<td><?php echo $price; ?></td>
+								<td></td>
+								<td>
+									<?php
+										$cnt = ($price*$all_order_data1->sales_tax)/100;
+										echo number_format((float)$cnt, 2, '.', '');
+									?>
+								</td>
+								<td>
+									<?php
+										//$cnt1 = ($price*16.5)/100;
+										$cnt1 = ($price*20)/100;
+										echo number_format((float)$cnt1, 2, '.', ''); 
+									?>
+								</td>
+								<td>
+									<?php
+										$cnt2 = ($price*20)/100;
+										$rep_sold = number_format((float)$cnt2, 2, '.', '');
+										
+										echo $rep_sold;
+									?>
+								</td>
+								<td><?php 
+								    $aff1_value = 0;
+								    
+									if($user_results_child[0]){
+										echo $user_results_child[0]['user_type']."<br/>";
+										if($user_results_child[0]['user_type'] == "dealers"){
+											$cnt2 = ($price*30)/100;
+											$aff1_value =  number_format((float)$cnt2, 2, '.', '');
+										}elseif($user_results_child[0]['user_type'] == "showrooms"){
+										$cnt2 = ($price*22)/100;
+											$aff1_value =  number_format((float)$cnt2, 2, '.', '');
+										}
+										
+									    echo $aff1_value;									
+									}
+								?></td>
+								<td>
+									<?php 
+									
+									    $aff2_value = 0;
+										if($user_results_child[1]){
+											echo $user_results_child[1]['user_type']."<br/>";
+											if($user_results_child[1]['user_type'] == "dealers"){
+												$cnt2 = ($price*30)/100;
+												 $aff2_value = number_format((float)$cnt2, 2, '.', '');
+											}elseif($user_results_child[1]['user_type'] == "showrooms"){
+											$cnt2 = ($price*22)/100;
+												 $aff2_value = number_format((float)$cnt2, 2, '.', '');
+											}
+											
+											echo  $aff2_value;
+											
+																			
+										}
+									?>
+								</td>
+								<!-- <td><?php //-->echo number_format((float)$cnt2 - $cnt1, 2, '.', ''); ?></td> -->
+								<td>
+								    <?php echo number_format((float)$aff1_value - $rep_sold, 2, '.', ''); ?>
+								</td>
+								<td></td>
+							</tr>
+							<?php } } ?>
+						</tbody>
+					</table>
+					<?php } ?>
+				</div><!-- /.box-body -->
+			  </div><!-- /.box -->
+		  </div>
+	  </div><!-- /.row (main row) -->
+
+	</section><!-- /.content -->
+  </div><!-- /.content-wrapper -->
+  
+</div><!-- ./wrapper -->

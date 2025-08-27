@@ -1,0 +1,138 @@
+
+  <!-- Right side column. Contains the navbar and content of the page -->
+  <div class="content-wrapper">
+
+	<!-- Main content -->
+	<section class="content" style="padding-top:40px;">
+	  <!-- Main row -->
+	  <div class="row">
+		<div class="col-xs-12">
+			<div class="box">
+				<div class="box-header">
+				  <h3 class="box-title">List Order</h3>
+				</div><!-- /.box-header -->
+			<table id="example1" class="table table-bordered table-striped">
+							<thead>
+								<!--tr>
+									<th colspan="1" style="vertical-align: middle;text-align: center;">
+										<?php
+											$user_id = $_SESSION['logged_in']['userid'];
+											$user_data = $this->Admin_Model->edit_select_user($user_id);
+											$user_image = @$user_data[0]->image;
+										?>
+										
+										<?php if($user_image != ""){ ?>
+												<img src="<?php echo site_url(); ?>/assets/user_img/<?php echo $user_image; ?>" style="width: 115px;">
+										<?php }else{	?>
+												<img src="<?php echo base_url(); ?>assets/new_design/dummy-image.png" style="width: 85px;">
+										<?php } ?>		
+										
+									</th>
+									<th colspan="2" style="text-align: center;">Commission Admin</th>
+									<th colspan="" style="text-align: center;">Profit</th>
+								</tr-->
+								<tr>	
+									<th>Order ID</th>
+									<th>Customer Name</th>
+									<th>Order Date</th>
+									<th>Order Amount (Inc. Taxes)</th>	
+									 <?php 	if($_SESSION['logged_in']['role'] == "representatives"){?> 
+								
+									<th>Rep Commission</th>								
+									<?php }else{
+										?>
+									<th>My Commission</th>								
+									<?php } ?>
+									<th>Affiliate Commission</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php 
+							$parentID = $_SESSION['logged_in']['parent_id'];
+							$parentDetails = getUserDetail($parentID);
+							$parentRole = $parentDetails[0]->user_type;
+
+								foreach($users as $val){
+									$orderRes = getOrderDetail($val['id']);
+									$name =  str_replace('["',"",$orderRes[0]['bill_to_name']);
+									$prop_name = str_replace('"]',"",$name);
+									//echo $orderRes[0]['bill_to_name'];
+									 
+ 									?>
+								 <tr>
+								 	 <td><?php echo $val['id'];?></td> 
+								 	 <td><?php echo $prop_name;?></td> 
+								 	 <td><?php echo formatted_date($val['created_at']);?></td> 
+								 	 <td><?php echo '$'.number_format($val['order_amount'],2);?></td> 
+
+								 	<!-- Check for display commisions role wise-->
+								 	
+								 	 <?php 
+ 								 	 if($_SESSION['logged_in']['role'] == "representatives"){?> 
+								 	 <td><?php echo '$'.number_format($val['rep_comm'],2);?></td> 
+								 	 <td><?php echo '$'.number_format($val['aff_comm'],2);?></td>
+									<?php }else{
+										$userID = $_SESSION['logged_in']['userid'];
+										/*echo $userID .'--';
+										echo  '--2'.$val['user_id'];*/
+										if($userID == $val['user_id']){               /* Order placed by login user*/
+
+										?>
+									<td>
+										<?php 
+												if($childCount > 0 || $parentID == 0){
+													if($parentID > 0 && $parentRole != "representatives") {														
+														echo '$'.number_format($val['sub_aff_commission'],2);
+													}else{
+
+													echo '$'.number_format($val['aff_comm'],2);
+													}
+												}else{
+													if($val['sub_aff_commission'] > 0)
+													{
+														echo '$'.number_format($val['sub_aff_commission'],2);	
+
+													}else{
+
+													echo '$'.number_format($val['aff_comm'],2);	
+													}
+													/*if($parentID > 0)
+													{ 
+														if($parentRole != "representatives"){
+																													
+														}else
+														{
+															echo '$'.$val['aff_comm'];
+														}
+													}
+													else
+													{
+														echo '$e'.$val['aff_comm']; 											
+													}*/
+												}
+										?>
+									</td> 
+									<td><?php echo '$0.00';?></td> 
+									<?php } 
+									else{?>
+										<td><?php echo '$'.number_format($val['aff_comm'],2);?></td> 
+										<td><?php echo '$'.number_format($val['sub_aff_commission'],2);?></td> 
+									
+									<?php }
+								}
+ 									?>	
+
+								 	 
+									 <!-- Check for display commisions role wise-->
+								 </tr>
+								<?php } ?>
+							</tbody>
+						</table>
+			  </div><!-- /.box -->
+		  </div>
+	  </div><!-- /.row (main row) -->
+
+	</section><!-- /.content -->
+  </div><!-- /.content-wrapper -->
+  
+</div><!-- ./wrapper -->

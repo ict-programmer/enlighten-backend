@@ -1,0 +1,4107 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Admin extends CI_Controller 
+{	
+	public function __construct() {
+		parent::__construct();
+
+		// Load form helper library
+		$this->load->helper('form');
+
+		// Load form validation library
+		$this->load->library('form_validation');
+
+		// Load session library
+		$this->load->library('session');
+
+		// Load database 
+		$this->load->model('Admin_Model');
+		$this->load->model('Common_Model');
+		$this->load->model('Import_model');
+		
+		$this->load->helper(array('url','file'));
+		
+		$this->load->library('pagination');
+		error_reporting(E_ALL & ~E_NOTICE);
+
+	}
+	public function index()
+	{ 
+		if (isset($this->session->userdata['logged_in'])) 
+		{ 
+			redirect('admin/dashboard');
+		}else{
+			/*$this->load->view('admin/include/header');
+			$this->load->view('admin/login');
+			$this->load->view('admin/include/footer');*/
+			redirect(SITE_URL);
+		}
+	}
+	public function login()
+	{
+		$data = array(
+			'user_name' => $this->input->post('user_name'),
+			'pwd' => md5($this->input->post('password'))
+		);
+		
+		$result = $this->Admin_Model->login($data);
+		
+		if ($result == TRUE) { 
+			$user_name = $this->input->post('user_name');
+			
+			$result = $this->Admin_Model->read_user_information($user_name);
+			
+			if ($result != false) {
+				$session_data = array(
+					'username' => $result[0]->user_name,
+					'userid' => $result[0]->user_id,
+					'role' => $result[0]->role
+				);
+				// Add user data in session
+				$this->session->set_userdata('logged_in', $session_data);
+				
+				if($result[0]->role == 'admin')
+				{
+					redirect('admin/dashboard2');
+				}else{
+					redirect('admin/teamcabinets_dashboard');
+				}	
+			}
+		
+		} else {
+			$data = array(
+				'error_message' => 'Invalid Username or Password'
+			);
+			$this->session->set_userdata('logged_in_err', $data);
+			redirect('admin');
+		}	
+	}
+	public function dashboard()
+	{
+	    if (isset($this->session->userdata['logged_in'])) 
+		{
+    		/*$result = $this->Admin_Model->get_user();
+    		$data['user_data'] = $result;
+    		$this->load->view('admin/include/header');
+    		$this->load->view('admin/dashboard',$data);
+    		$this->load->view('admin/include/footer');*/
+    		$this->dashboard2();
+		}else{
+		    redirect('admin');
+		}	
+	}
+	public function logout()
+	{
+		$sess_array = array(
+			'username' => '',
+			'userid' => '',
+			'role' => ''
+		);
+		$this->session->unset_userdata('logged_in', $sess_array);
+		unset($_SESSION['cart_data']);
+		unset($_SESSION['accessToken']);
+		redirect('admin');
+	}
+	public function save_point_factor()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{	
+			$this->load->view('admin/include/header');
+
+			$this->load->view('admin/add_point_factor');
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function point_factor_insert()
+	{
+		$data = array(
+			'user_type' => $this->input->post('user_type'),
+			'point_factor_percentage' => $this->input->post('point_factor_percentage')
+		);
+		$this->Admin_Model->insert_point_factor_query($data);
+		
+		redirect('admin/list_point_factor_fucntion');
+		
+	}	
+	public function list_point_factor_fucntion()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{	
+			$result = $this->Admin_Model->get_point_factor();
+			$data['point_factor_data'] = $result;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_point_factor',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function point_factor_edit()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->edit_point_factor($id);
+			$data['edit_point_factor_details'] = $result;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/update_point_factor',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function point_factor_update()
+	{
+		$data = array(
+			'point_factor_id' => $this->input->post('point_factor_id'),
+			'update_user_type' => $this->input->post('update_user_type'),
+			'update_point_factor_name' => $this->input->post('update_point_factor_name')
+		);
+		$this->Admin_Model->update_point_factor_query($data);
+		
+		redirect('admin/list_point_factor_fucntion');
+	}
+	public function point_factor_delete()
+	{
+		$id = $this->uri->segment(3);
+		$this->Admin_Model->delete_point_factor($id);
+		
+		redirect('admin/list_point_factor_fucntion');
+	}
+/*	public function user_listing()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_user');
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}*/
+	public function user_listing()
+	{
+		$data['title']="User Management";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			/*$data = array(
+				'user_type' => $this->input->post('user_type')
+			);*/
+			$result = $this->Admin_Model->get_type_user_data();
+			$data['type_wise_user_data']  = $result;
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/list_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function save_new_user()
+	{
+		$data['title']="User Management";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$selectData = array('table' => 'cabinets_product','where' => array('cabinets_name' => 25));
+			$data['doorImage'] = $this->Common_Model->select($selectData);
+
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/add_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function insert_user_data()
+	{
+				$selectData = array('table' => 'cabinets_product','where' => array('cabinets_name' => 25));
+				$data_doors = $this->Common_Model->select($selectData);
+				foreach($data_doors as $key => $door_all)
+				{
+					$door_id = "door_".$door_all['id'];
+					$door_name = $door_all['label'];
+					$door_name = str_replace(' ', '_', $door_name);
+					$door_value = $this->input->post($door_id);
+					$door_point_factor_2[$door_name]  = $door_value;
+
+				}
+				
+	 			$finalArr = array_reverse($door_point_factor_2);
+
+		 		$this->form_validation->set_rules('user_type', 'User Type', 'required');
+                $this->form_validation->set_rules('username', 'Username', 'required|is_unique[user_register.username]');
+                $this->form_validation->set_rules('fname', 'First Name', 'required');
+				$this->form_validation->set_rules('lname', 'Last Name', 'required');
+                $this->form_validation->set_rules('address', 'Address', 'required');
+                $this->form_validation->set_rules('city', 'City', 'required');
+                $this->form_validation->set_rules('county', 'County', 'required');
+                $this->form_validation->set_rules('state', 'State', 'required');
+                $this->form_validation->set_rules('zip', 'Zip', 'required|min_length[5]|max_length[6]|is_numeric');
+                $this->form_validation->set_rules('cell_phone', 'Cell Phone', 'required|min_length[9]|max_length[10]|is_numeric');
+                $this->form_validation->set_rules('email', 'Email', 'trim|required|valid_email');
+                $this->form_validation->set_rules('password', 'Password', 'required|min_length[6]|callback_password_check');
+                $this->form_validation->set_rules('status', 'Status', 'required');
+
+                /* Commented by rs (04-06-20)*/
+                /*$this->form_validation->set_rules('office_phone', 'Office Phone', 'required|is_numeric');
+                $this->form_validation->set_rules('business_name', 'Business Name', 'required');
+                $this->form_validation->set_rules('website_url', 'Website Url', 'required');
+                
+                $this->form_validation->set_rules('gross_sales', 'Gross Sale', 'required');*/
+				
+			
+                
+				if ($this->form_validation->run() == false) {
+		                foreach ($_POST as $key => $val) {
+		                    $errors[$key] = strip_tags(form_error($key));
+		                }
+		                
+		                $response = ['status' => false, 'errors' => $errors];
+
+		                echo json_encode($response);
+		                exit;
+		            } else {
+
+						$result = $this->Admin_Model->get_type_wise_point_factor($this->input->post('user_type'));
+						$data = array(
+							'user_type' => $this->input->post('user_type'),
+							'username' => $this->input->post('username'),
+							'fname' => $this->input->post('fname'),
+							'lname' => $this->input->post('lname'),
+							'address' => $this->input->post('address'),
+							'city' => $this->input->post('city'),
+							'state' => $this->input->post('state'),
+							'zip' => $this->input->post('zip'),
+							'cell_phone' => $this->input->post('cell_phone'),
+							'email' => $this->input->post('email'),
+							'password' => md5($this->input->post('password')),
+							'office_phone' => $this->input->post('office_phone'),
+							'business_name' => $this->input->post('business_name'),
+							'website_url' => $this->input->post('website_url'),
+							'point_factor' => $result['0']->point_factor_percentage,
+							'county' => $this->input->post('county'),
+							'status' => $this->input->post('status'),
+							'gross_sales'=>$this->input->post('gross_sales'),
+							'door_point_factor' => json_encode($finalArr)
+						);
+						/*Data for user register on quickbook*/
+						$quick_data = array(
+							'username' => $this->input->post('username'),
+							'first_name' => $this->input->post('fname'),
+							'last_name' => $this->input->post('lname'),
+							'address' => $this->input->post('address'),
+							'city' => $this->input->post('city'),
+							'state' => $this->input->post('state'),
+							'zip' => $this->input->post('zip'),
+							'cell_phone' => $this->input->post('cell_phone'),
+							'email' => $this->input->post('email'),
+						);
+						$result = $this->Admin_Model->user_all_data_insert($data);
+						$quick_data['last_id'] = $result['last_id'];
+						$status =  $this->input->post('status');
+
+						/*Add user to quickbook*/
+						if($status == "approval"){
+						$this->load->model('Quickbook_Model');
+						$this->createToken();
+						$this->Quickbook_Model->customerCreate($quick_data);
+						}
+						if($result['status'] == 1){
+										$url = base_url().'login';
+ 										//$useremail = $this->input->post('email');
+  										$username = $this->input->post('username');
+										$name = $this->input->post('fname');
+										$password = $this->input->post('password' );
+										$to_email = $this->input->post('email');
+										$user_sub = "Regards Your Registration.";
+										 			
+										$user_msg .= 'Dear '.$name.', <br><br>';
+										$user_msg .= 'You have registered by the admin in Team Cabinets. <br><br>';
+										$user_msg .= 'Below are your login credentials. <br><br>';
+										$user_msg .= 'URL:- '.$url.' <br>';
+										$user_msg .= 'Username:- '.$username.' <br>';
+										$user_msg .= 'Password:- '.$password.' <br><br>';				
+										$user_msg .= 'Regards,<br>';	
+										$user_msg .= 'Team Cabinets';
+										$email_data = array(
+							            'USER_DISPLAY_NAME' => ucwords($username),
+							            'BODY_MESSAGE' => $user_msg,
+							            );
+								        $email_header = array(
+								            'to_email'  => $to_email,
+								            'subject'   => $user_sub
+								        );
+										$this->load->library('send_email');
+							    		$result = $this->send_email->process_email($email_data, $email_header);
+						}
+						$response ="success";
+						$this->session->set_tempdata('add_user','User is added successfully.',5);
+						//redirect('admin/dashboard');
+						}
+
+		                echo json_encode($response);
+	}
+	public function delete_user_name()
+	{
+		$id = $this->uri->segment(3);
+		$this->Admin_Model->delete_user_record($id);
+		$this->session->set_tempdata('add_user','User is deleted successfully.',5);
+
+		redirect('admin/user_listing');
+		//redirect('admin/select_user_type');
+	}
+	public function edit_user_name()
+	{
+		$data['title']="User Management";
+
+		if (isset($this->session->userdata['logged_in']))
+		{	
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->edit_select_user($id);
+			$data['edit_user_details'] = $result;
+
+			$selectData = array('table' => 'cabinets_product','where' => array('cabinets_name' => 25));
+			$data['doorImage'] = $this->Common_Model->select($selectData);
+
+		   	$this->db->select('door_point_factor');
+		   	$this->db->from('user_register');
+		   	$this->db->where('id',$id);
+		   	$data['term_data'] = $this->db->get()->row()->door_point_factor;
+		   	$data['decode_data'] = json_decode($data['term_data'], true);
+
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/update_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function update_user_data()
+	{
+				$selectData = array('table' => 'cabinets_product','where' => array('cabinets_name' => 25));
+				$data_doors = $this->Common_Model->select($selectData);
+				foreach($data_doors as $key => $door_all)
+				{
+					$door_id = "door_update_".$door_all['id'];
+					$door_name = $door_all['label'];
+					$door_name = str_replace(' ', '_', $door_name);
+					$door_value = $this->input->post($door_id);
+					$door_point_factor_2[$door_name]  = $door_value;
+
+				}
+				
+	 			$finalArr = array_reverse($door_point_factor_2);
+	 			$password = $this->input->post('update_pwd');
+		 		$this->form_validation->set_rules('update_user_type', 'User Type', 'required');
+                //$this->form_validation->set_rules('update_username', 'Username', 'required|is_unique[user_register.username]');
+                $this->form_validation->set_rules('update_fname', 'First Name', 'required');
+				$this->form_validation->set_rules('update_lname', 'Last Name', 'required');
+                $this->form_validation->set_rules('update_address', 'Address', 'required');
+                $this->form_validation->set_rules('update_city', 'City', 'required');
+                $this->form_validation->set_rules('update_county', 'County', 'required');
+                $this->form_validation->set_rules('update_state', 'State', 'required');
+                $this->form_validation->set_rules('update_zip', 'Zip', 'required|min_length[5]|max_length[6]|is_numeric');
+                $this->form_validation->set_rules('update_cell_phone', 'Cell Phone', 'required|min_length[9]|max_length[10]|is_numeric');
+                //$this->form_validation->set_rules('update_email', 'Email', 'required');
+                if(!empty($password)){
+                	$this->form_validation->set_rules('update_pwd', 'Password', 'required|min_length[6]|callback_password_check');
+                }	
+                //$this->form_validation->set_rules('update_status', 'Status', 'required');
+               
+                $this->form_validation->set_rules('update_point_factor', 'Point Factor', 'required');
+				
+				/*Commented by rs (04-06-20)*/
+				/*$this->form_validation->set_rules('update_gross_sales', 'Gross Sale', 'required');
+				$this->form_validation->set_rules('update_website_url', 'Website Url', 'required');
+			 	$this->form_validation->set_rules('update_office_phone', 'Office Phone', 'required|is_numeric');
+                $this->form_validation->set_rules('update_business_name', 'Business Name', 'required');*/
+                
+				if ($this->form_validation->run() == false) {
+		                foreach ($_POST as $key => $val) {
+		                    $errors[$key] = strip_tags(form_error($key));
+		                }
+		                
+		                $response = ['status' => false, 'errors' => $errors];
+
+		                echo json_encode($response);
+		                exit;
+		            } else {
+
+						$data = array(
+							'update_user_id' => $this->input->post('update_user_id'),
+							'update_user_type' => $this->input->post('update_user_type'),
+							'update_username' => $this->input->post('update_username'),
+							'update_fname' => $this->input->post('update_fname'),
+							'update_lname' => $this->input->post('update_lname'),
+							'update_address' => $this->input->post('update_address'),
+							'update_city' => $this->input->post('update_city'),
+							'update_state' => $this->input->post('update_state'),
+							'update_zip' => $this->input->post('update_zip'),
+							'update_cell_phone' => $this->input->post('update_cell_phone'),
+							'update_email' => $this->input->post('update_email'),
+							'update_pwd' => md5($this->input->post('update_pwd')),
+							'update_office_phone' => $this->input->post('update_office_phone'),
+							'update_business_name' => $this->input->post('update_business_name'),
+							'update_website_url' => $this->input->post('update_website_url'),
+							'update_point_factor' => $this->input->post('update_point_factor'),
+							//'update_status' => $this->input->post('update_status'),
+							'update_county' => $this->input->post('update_county'),
+							'update_gross_sales' => $this->input->post('update_gross_sales'),
+							'door_point_factor' => json_encode($finalArr)
+						);
+
+						/* For prevent from blank password updation*/
+						if(empty($password))
+						{
+							unset($data['update_pwd']);
+						}
+
+						$this->Admin_Model->user_all_data_update($data);
+						$id = $this->input->post('update_user_id');
+						$selectData['fields'] ='quickbook_ref_id';
+						$selectData['table'] ='user_register';
+						$selectData['where'] = array('id' => $id);
+						$selectData['format'] = 'row';
+						$cabinetData = $this->Common_Model->Select($selectData);
+						$quick_id = $cabinetData['quickbook_ref_id'];
+						
+						$this->load->model('Quickbook_Model');
+				 		$this->createToken();
+						$this->Quickbook_Model->customerUpdate($quick_id,$data);
+						$response="success";
+						$this->session->set_tempdata('add_user','User is updated successfully.',5);
+				}
+				echo json_encode($response);				
+				//redirect('admin/dashboard');
+		}
+	public function forgot_password()
+	{
+	    $this->load->view('admin/include/header');
+	    $this->load->view('admin/forgot_password');
+		$this->load->view('admin/include/footer');
+	}
+	public function ForgotPassword()
+	{
+	    $email = $this->input->post('forgot_pwd_email');
+	    $findemail = $this->Admin_Model->ForgotPassword($email);
+	    if ($findemail) {
+            $this->Admin_Model->sendpassword($findemail);
+        } else {
+            echo "<script>alert(' $email not found, please enter correct email id')</script>";
+            redirect(base_url().'admin/forgot_password', 'refresh');
+        }
+	}
+	public function view_full_user_data()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$user_data = $this->Admin_Model->get_user_data($id);
+			$data['all_user_data'] = $user_data;
+			
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/view_full_details',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function user_commissins_list()
+	{
+		$data['title'] = "Commissions";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/list_commissions_user');
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function get_select_user_type_commissions()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$data = array(
+				'user_type' => $this->input->post('user_type')
+			);
+			$result = $this->Admin_Model->get_type_user_data($data);
+			
+			$user_commissins_arr = array();
+			if(!empty($result))
+			{	
+				foreach($result as $result1)
+				{
+					/*$q1="SELECT * from point_factor where id=".$result1->point_factor;
+					$query1 =$this->db->query($q1);
+					$results = $query1->result_array();
+					$point_factor = $results['0']['point_factor_percentage'];*/
+					$point_factor = $result1->point_factor;
+					
+					$user_id = $result1->id;
+					$user_commissions = $this->Admin_Model->get_user_commissions($user_id);
+					if(!empty($user_commissions))
+					{
+						$i=0;
+						foreach($user_commissions as $user_commissions1)
+						{
+							 $gross_sales = $user_commissions1->gross_sales;
+						
+							$new_point_factor = $point_factor / 100;
+							$commission_amount = number_format(($gross_sales * $new_point_factor)*100,2);
+						
+							$user_commissins_arr[$i]['user_name'] = $result1->username;
+							$user_commissins_arr[$i]['point_factor'] = $point_factor;
+							$user_commissins_arr[$i]['gross_sales'] = $gross_sales;
+							$user_commissins_arr[$i]['commission_amount'] = $commission_amount;
+						$i++; }
+					}	
+				}
+			}
+			$data['all_user_commission'] = $user_commissins_arr;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_commissions_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function save_inventory_val()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/add_inventory');
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function inventory_insert()
+	{
+		if(!empty($_FILES['inventory_image']['name'])){
+			$config['upload_path'] = 'assets/admin/inventory_img/';
+			$config['allowed_types'] = 'jpg|jpeg|png|gif';
+			$config['file_name'] = $_FILES['inventory_image']['name'];
+			
+			//Load upload library and initialize configuration
+			$this->load->library('upload',$config);
+			$this->upload->initialize($config);
+			
+			if($this->upload->do_upload('inventory_image')){
+				$uploadData = $this->upload->data();
+				$picture = $uploadData['file_name'];
+			}else{
+				$picture = '';
+			}
+		}else{
+			$picture = '';
+		}
+		
+		$inventorydata = array(
+			'name' => $this->input->post('inventory_title'),
+			'description' => $this->input->post('inventory_description'),
+			'sku' => $this->input->post('inventory_sku'),
+			'price' => $this->input->post('inventory_price'),
+			'image' => $picture
+		);
+		$this->Admin_Model->insert_inventory_img($inventorydata);
+		redirect('admin/manage_inventory_list');	
+	}
+	public function manage_inventory_list()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$search = ($this->input->post("inventory_pagination_search"))? $this->input->post("inventory_pagination_search") : "NIL";
+			$search = ($this->uri->segment(3)) ? $this->uri->segment(3) : $search;
+			
+			// pagination settings
+			$config = array();
+			$config['base_url'] = site_url("admin/manage_inventory_list/$search");
+			$config['total_rows'] = $this->Admin_Model->get_inventory_count($search);
+			$config['per_page'] = "1";
+			$config["uri_segment"] = 4;
+			$choice = $config["total_rows"]/$config["per_page"];
+			$config["num_links"] = floor($choice);
+
+			// integrate bootstrap pagination
+			$config['full_tag_open'] = '<ul class="pagination">';
+			$config['full_tag_close'] = '</ul>';
+			$config['first_link'] = false;
+			$config['last_link'] = false;
+			$config['first_tag_open'] = '<li>';
+			$config['first_tag_close'] = '</li>';
+			$config['prev_link'] = 'Prev';
+			$config['prev_tag_open'] = '<li class="prev">';
+			$config['prev_tag_close'] = '</li>';
+			$config['next_link'] = 'Next';
+			$config['next_tag_open'] = '<li>';
+			$config['next_tag_close'] = '</li>';
+			$config['last_tag_open'] = '<li>';
+			$config['last_tag_close'] = '</li>';
+			$config['cur_tag_open'] = '<li class="active"><a href="#">';
+			$config['cur_tag_close'] = '</a></li>';
+			$config['num_tag_open'] = '<li>';
+			$config['num_tag_close'] = '</li>';
+			$this->pagination->initialize($config);
+			
+			$data['page'] = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+			$data['inventorylist'] = $this->Admin_Model->get_search_inventory($config['per_page'], $data['page'], $search);
+			$data['pagination'] = $this->pagination->create_links();
+			$data['search'] = $this->input->post("inventory_pagination_search");
+			
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/inventory_list',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function inventory_edit()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$inventory_id_data = $this->Admin_Model->get_id_inventory_data($id);
+			$data['select_inventory_data'] = $inventory_id_data;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/update_inventory',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function inventory_update()
+	{
+		$edit_id = $this->input->post('edit_id');
+		$old_img = $this->input->post('old_img');
+		
+		unlink('assets/admin/inventory_img/'.$old_img);
+		
+		if(!empty($_FILES['update_inventory_image']['name'])){
+			$config['upload_path'] = 'assets/admin/inventory_img/';
+			$config['allowed_types'] = 'jpg|jpeg|png|gif';
+			$config['file_name'] = $_FILES['update_inventory_image']['name'];
+			
+			//Load upload library and initialize configuration
+			$this->load->library('upload',$config);
+			$this->upload->initialize($config);
+			
+			if($this->upload->do_upload('update_inventory_image')){
+				$uploadData = $this->upload->data();
+				$picture = $uploadData['file_name'];
+			}else{
+				$picture = '';
+			}
+		}else{
+			$picture = '';
+		}
+		
+		$inventorydata = array(
+			'name' => $this->input->post('update_inventory_title'),
+			'description' => $this->input->post('update_inventory_description'),
+			'sku' => $this->input->post('update_inventory_sku'),
+			'price' => $this->input->post('update_inventory_price'),
+			'image' => $picture
+		);
+		$this->Admin_Model->update_inventory_img($inventorydata,$edit_id);
+		redirect('admin/manage_inventory_list');
+	}
+	public function inventory_delete()
+	{
+		$id = $this->uri->segment(3);
+		$this->Admin_Model->delete_inventory_data($id);
+		redirect('admin/manage_inventory_list');
+	}
+	public function teamcabinets_dashboard()
+	{
+		$id = $this->uri->segment(3);
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$user_id = $_SESSION['logged_in']['userid'];
+			$user_data = $this->Admin_Model->get_user_info_by_id($user_id);
+			$data['login_user_data'] = $user_data; 
+			
+			$user_data = $this->Admin_Model->get_type_wise_user($user_id);
+			$data['type_wise_user_data'] = $user_data;
+			
+			/*$user_data = $this->Admin_Model->get_all_bulletin();
+			$data['bulletin_data'] = $user_data;*/
+
+			if(!empty($id)){
+				$user_data = $this->Admin_Model->get_selected_past_bulletin($id);
+				$data['bulletin_data'] = $user_data;
+			} else {
+				$user_data = $this->Admin_Model->get_all_bulletin();
+				$data['bulletin_data'] = $user_data;
+			}
+			
+			$user_data1 = $this->Admin_Model->get_all_bulletin1();
+			$data['bulletin_data1'] = $user_data1;
+			
+			$orderData['table'] = "my_orders as o"; 
+ 			$orderData['order_by'] = "o.created_at"; 
+ 			$orderData['order_type'] = "DESC"; 
+ 			$orderData['limit'] = "1"; 
+ 			$orderData['where'] = array('o.user_id' => $user_id);
+ 			$orderData['join'] = array('user_register as u' => 'o.user_id = u.id');
+ 			$orderData['fields'] = "o.status";
+ 			$orderdata['format'] = "row";
+  			$data['lastOrder'] = $this->Common_Model->Select($orderData);     // Last Order
+
+  			$data['title'] = "Dashboard";
+
+			$this->load->view('admin/teamcabinets/include/header.php',$data);
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/index.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function commission_admin()
+	{		
+		$this->load->view('admin/teamcabinets/include/header.php');
+		$this->load->view('admin/teamcabinets/include/sidebar.php');
+		$this->load->view('admin/teamcabinets/commission_admin.php');
+		$this->load->view('admin/teamcabinets/include/footer.php');
+	}
+	public function list_orders()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$user_id = $_SESSION['logged_in']['userid'];
+			$result = $this->Admin_Model->get_all_orders_list($user_id);
+
+			$data['all_orders_list'] = $result;
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/list_orders.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function list_quotes()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$user_id = $_SESSION['logged_in']['userid'];
+			$result = $this->Admin_Model->get_order_quote_data($user_id);
+			$data['all_quote_list'] = $result;
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/list_quotes.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function ajax_get_user_info()
+	{
+		$id = $_POST['user_id'];
+		$result = $this->Admin_Model->get_user_info_by_id($id);
+		foreach($result as $data)
+		{
+			$q1="SELECT * from point_factor where id=".$data->point_factor;
+			$query1 =$this->db->query($q1);
+			$results = $query1->result_array();
+			?>
+				<li class=""><span class="text">User Type : <?php echo $data->user_type; ?></span></li>
+				<li class=""><span class="text">User Name : <?php echo $data->username; ?></span></li>
+				<li class=""><span class="text">First Name : <?php echo $data->first_name; ?></span></li>
+				<li class=""><span class="text">Last Name : <?php echo $data->last_name; ?></span></li>
+				<li class=""><span class="text">Address : <?php echo $data->address; ?></span></li>
+				<li class=""><span class="text">City : <?php echo $data->city; ?></span></li>
+				<li class=""><span class="text">State : <?php echo $data->state; ?></span></li>
+				<li class=""><span class="text">Zipcode : <?php echo $data->zipcode; ?></span></li>
+				<li class=""><span class="text">Cell Phone : <?php echo $data->cell_phone; ?></span></li>
+				<li class=""><span class="text">Email : <?php echo $data->email; ?></span></li>
+				<li class=""><span class="text">Business Name : <?php echo $data->business_name; ?></span></li>
+				<li class=""><span class="text">Point Factor : <?php echo $results['0']['point_factor_percentage']; ?></span></li>
+				<li class=""><span class="text">Status : <?php echo $data->status; ?></span></li>
+			<?php
+		}
+	}
+	public function save_bulletin_val()
+	{
+		$data['title'] = "Bulletin";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/add_bulletin.php');
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}	
+	public function bulletin_insert()
+	{
+	
+		$this->form_validation->set_rules('select_user_send_option', 'Select User Send Option', 'required');
+		if($_POST['select_user_send_option'] == "specific_user"){ $this->form_validation->set_rules('select_user_type', 'User Type', 'required'); }
+        $this->form_validation->set_rules('bulletin_title', 'Title', 'required');
+        $this->form_validation->set_rules('bulletin_description', 'Description', 'required');
+		// $this->form_validation->set_rules('select_user_file_type', 'Select File Type', 'required');
+        if (empty($_FILES['bulletin_file']['name']))
+		{
+		    $this->form_validation->set_rules('bulletin_file', 'Select File', 'required');
+		}
+		if ($this->form_validation->run() == false)
+		{
+            foreach ($_POST as $key => $val) {
+                $errors[$key] = strip_tags(form_error($key));
+            }
+               foreach ($_FILES as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+                $response = ['status' => false, 'errors' => $errors];
+                echo json_encode($response);
+                exit;
+            } else {
+		$config['upload_path'] = 'assets/bulletin_img/';
+ 		$config['allowed_types'] = 'jpg|jpeg|pdf|doc|docx';
+		$this->load->library('upload', $config);
+
+		if (!$this->upload->do_upload('bulletin_file')) 
+		{
+ 			$errors['bulletin_file'] = "Only .JPG,.JPEG,.DOC,.DOCX and .PDF files are allowed.";
+			session_start();
+			$_SESSION['bulletin_file_upload_err'] = $error['error'];
+			$response = ['status' => false, 'errors' => $errors];
+			echo json_encode($response);
+			exit;
+ 		}else{
+			$data = array('image_metadata' => $this->upload->data());
+			$img_name = $data['image_metadata']['file_name'];
+			
+			if($_POST['select_user_send_option'] == "every_one"){ $val = ""; }else{ $val = $_POST['select_user_type']; }
+
+			$ext = pathinfo($img_name, PATHINFO_EXTENSION);
+
+			$data = array(
+				'select_user_send_option' => $_POST['select_user_send_option'],
+				'select_user_type' => $val,
+				'title' => $_POST['bulletin_title'],
+				'description' => $_POST['bulletin_description'],
+				'file_type' => $ext,
+				'file_name' => $img_name
+			);
+			/*print_r($data);
+			die;*/
+			$this->Admin_Model->insert_bulletin_data($data);
+			$response ="success";
+			$this->session->set_tempdata('add_bul','Your bulletin product is added successfully.',5);
+			echo json_encode($response);
+            exit;
+		}
+	  }		
+	}
+	public function list_bulletin_data()
+	{
+		$data['title'] = "Bulletin";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->list_bulletin_all_data();
+			$data['bulletin_data_list'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/list_bulletin.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function bulletin_edit()
+	{
+		$data['title'] = "Bulletin";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_bulletin_id_data($id);
+			$data['bulletin_data'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/update_bulletin.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function bulletin_update()
+	{
+		$this->form_validation->set_rules('update_select_user_send_option', 'Select User Send Option', 'required');
+		if($_POST['update_select_user_send_option'] == "specific_user"){ $this->form_validation->set_rules('update_select_user_type', 'User Type', 'required'); }
+        $this->form_validation->set_rules('update_bulletin_title', 'Title', 'required');
+        $this->form_validation->set_rules('update_bulletin_description', 'Description', 'required');
+		// $this->form_validation->set_rules('update_select_user_file_type', 'Select File Type', 'required');        
+		if ($this->form_validation->run() == false) 
+		{
+            foreach ($_POST as $key => $val) {
+                $errors[$key] = strip_tags(form_error($key));
+            }
+            $response = ['status' => false, 'errors' => $errors];
+            echo json_encode($response);
+            exit;
+        } 
+        else
+        {
+    		if (isset($_FILES['update_bulletin_file']['name']) && !empty($_FILES['update_bulletin_file']['name']))
+    		{
+				//unlink('assets/bulletin_img/'.$_POST['edit_select_file']);
+				$config['upload_path'] = 'assets/bulletin_img';				
+				$config['allowed_types'] = 'jpg|jpeg|pdf|doc|docx|pdf';
+				$this->load->library('upload', $config);
+				if (!$this->upload->do_upload('update_bulletin_file')) 
+				{
+					$error = array('error' => $this->upload->display_errors());
+					$errors['update_bulletin_file'] = "Only .JPG,.JPEG,.DOC,.DOCX and .PDF files are allowed.";					 
+					$response = ['status' => false, 'errors' => $errors];
+					echo json_encode($response);
+					exit;
+				}
+			}
+			if($_POST['update_select_user_send_option'] == "every_one"){ $val = ""; }else{ $val = $_POST['update_select_user_type']; }
+			$data = array(
+				'select_user_send_option' => $_POST['update_select_user_send_option'],
+				'select_user_type' => $val,
+				'title' => $_POST['update_bulletin_title'],
+				'description' => $_POST['update_bulletin_description'],
+				'edit_id' => $_POST['edit_id'],
+				'file_type' => $_POST['update_select_user_file_type'],
+				'file_name' => $_POST['edit_select_file']
+			);
+			$this->Admin_Model->update_bulletin_data($data);
+			$response ="success";
+			$this->session->set_tempdata('add_bul','Your bulletin product is updated successfully.',5);
+	        echo json_encode($response);
+            exit;
+		}	
+	}
+	public function bulletin_delete()
+	{
+		$id = $this->uri->segment(3);
+		$this->Admin_Model->delete_bulletin_data($id);
+		$this->session->set_tempdata('add_bul','Your bulletin product is deleted successfully.',5);
+		redirect('admin/list_bulletin_data');
+	}
+
+
+	public function insert_new_order_clients($id)
+	{
+		/*if (isset($this->session->userdata['affiliate_id']))
+		{
+			$id = $this->session->userdata['affiliate_id'];
+		}else{*/
+			$id = $id;
+		/*}*/
+		
+//print_r($id);
+		$result = $this->Admin_Model->get_user_info_by_id($id);
+		$data['ship_to'] =  $result;
+ 		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/add_orders.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+
+
+	public function insert_new_order()
+	{
+		$id = $this->uri->segment(3);
+		if($id == "")
+		{
+			$this->session->unset_userdata('affiliate_id');
+			$selectData = array('table' => 'cabinets_product','where' => array('cabinets_name' => 25));
+			$data['doorImage'] = $this->Common_Model->select($selectData);
+			$data['quote_data'] = $_SESSION['quote_data'];
+			$data['room_data'] = $_SESSION['quote_data']['room_data'];
+			unset($_SESSION['quote_data']);
+			if (isset($this->session->userdata['logged_in']))
+			{
+				$this->load->view('admin/teamcabinets/include/header.php');
+				$this->load->view('admin/teamcabinets/include/sidebar.php');
+				$this->load->view('admin/teamcabinets/add_orders.php',$data);
+				$this->load->view('admin/teamcabinets/include/footer.php');
+			}else{
+				redirect('admin');
+			}
+		}else{
+			$this->session->set_userdata("affiliate_id", $id);
+			$result = $this->Admin_Model->get_user_info_by_id($id);
+			$data['ship_to'] =  $result;
+			$selectData = array('table' => 'cabinets_product','where' => array('cabinets_name' => 25));
+			$data['doorImage'] = $this->Common_Model->select($selectData);
+			$data['affiliate_id'] = $id;
+			if (isset($this->session->userdata['logged_in']))
+			{
+				$this->load->view('admin/teamcabinets/include/header.php');
+				$this->load->view('admin/teamcabinets/include/sidebar.php');
+				$this->load->view('admin/teamcabinets/add_orders.php',$data);
+				$this->load->view('admin/teamcabinets/include/footer.php');
+			}else{
+				redirect('admin');
+			}			
+		}	
+	}
+	public function save_cabinets_name_val()
+	{
+		$data['title'] ="Cabinets";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/add_cabinets_name.php');
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function cabinets_insert()
+	{
+
+
+		$this->form_validation->set_rules('cabinets_name_val', 'Cabinet Name', 'required');
+		if ($this->form_validation->run() == false) {
+                foreach ($_POST as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+
+                $response = ['status' => false, 'errors' => $errors];
+                echo json_encode($response);
+                exit;
+            } else {
+		$data = array(
+			'cabinets_name' => $_POST['cabinets_name_val'] 
+		);
+		$this->Admin_Model->insert_cabinet_val($data);
+		$response = 'success';
+	}
+	$this->session->set_tempdata('cate_cab','Your cabinets name is added successfully.',5);
+	echo json_encode($response);
+}
+	public function list_cabinets_data()
+	{
+		$data['title'] = "Cabinets Name";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_all_cabinet_val();
+			$data['cabinets_data'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/list_cabinets.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function cabinets_edit()
+	{
+		$data['title'] ="Cabinets";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_select_cabinet_val($id);
+			$data['select_cabinets_data'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/update_cabinets.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function cabinets_update()
+	{
+		/*$data = array(
+			'update_cabinets_name_val' => $_POST['update_cabinets_name_val'],
+			'edit_id' => $_POST['edit_id']
+		);
+		$this->Admin_Model->update_cabinets_record($data);
+		redirect('admin/list_cabinets_data');
+*/
+
+		$this->form_validation->set_rules('update_cabinets_name_val', 'Cabinet Name', 'required');
+		if ($this->form_validation->run() == false) {
+                foreach ($_POST as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+
+                $response = ['status' => false, 'errors' => $errors];
+                echo json_encode($response);
+                exit;
+  	          } else {
+		$data = array(
+			'update_cabinets_name_val' => $_POST['update_cabinets_name_val'],
+			'edit_id' => $_POST['edit_id']
+		);
+		$this->Admin_Model->update_cabinets_record($data);
+		$response = 'success';
+	}
+	$this->session->set_tempdata('cate_cab','Your cabinets name is updated successfully.',5);
+	echo json_encode($response);
+
+
+
+
+	}
+	public function cabinets_delete()
+	{
+		$id = $this->uri->segment(3);
+		$this->Admin_Model->delete_cabinets_data($id);
+		$this->session->set_tempdata('cate_cab','Your cabinets name is deleted successfully.',5);
+		redirect('admin/list_cabinets_data');
+	}
+	public function save_cabinets_val()
+	{
+		$data['title'] ="Cabinets";
+
+
+		$selectDoorColors['fields'] ='label,id';
+		$selectDoorColors['table'] ='cabinets_product';
+		$selectDoorColors['where'] = array('cabinets_name' => 25);
+		$doorColors = $this->Common_Model->Select($selectDoorColors);
+		$data['door_colors'] = $doorColors;
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/add_cabinets_product.php');
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function cabinets_product_insert()
+	{ 
+		if($_POST['select_cabinet_val'] == 25){
+
+			$quantity = 1;
+
+			$this->form_validation->set_rules('select_cabinet_val', 'Select Cabinet Name', 'required');
+            $this->form_validation->set_rules('cabinets_product_label', 'Label', 'required');
+            /*if (empty($_FILES['cabinet_image']['name']))
+				{
+				    $this->form_validation->set_rules('cabinet_image', 'Schematic Image', 'required');
+				}*/
+		}else{
+
+				$color = $_POST['select_cabinet_color'];
+				$label = $_POST['cabinets_product_label'];
+
+/*				$selectDoorData['fields'] ='*';
+				$selectDoorData['table'] ='cabinets_product';
+				$selectDoorData['where'] = array('label' => $label,'cabinet_color'=>$color);
+				$doorData = $this->Common_Model->Select($selectDoorData);
+				//pr($doorData);
+				if(!empty($doorData))
+				{
+						$response ="Exists";
+						echo json_encode($response);
+						return false;
+				}*/
+
+				$quantity = $_POST['cabinets_quantity'];
+				$this->form_validation->set_rules('select_cabinet_val', 'Cabinet Name', 'required');
+                $this->form_validation->set_rules('cabinets_product_label', 'Label', 'required');
+                $this->form_validation->set_rules('cabinets_product_description', 'Description', 'required');
+                $this->form_validation->set_rules('cabinets_product_sku', 'SKU', 'required|is_unique[cabinets_product.sku]');
+				$this->form_validation->set_rules('cabinets_product_weight', 'Weight', 'required');
+                $this->form_validation->set_rules('cabinets_product_cost', 'Cost', 'required|is_numeric');
+                //$this->form_validation->set_rules('datepicker', 'Manufacture Date', 'required');
+                $this->form_validation->set_rules('cabinets_quantity', 'Quantity', 'required');
+                $this->form_validation->set_rules('select_cabinet_color', 'Cabinet Color', 'required');
+                /*if (empty($_FILES['cabinet_image']['name']))
+				{
+				    $this->form_validation->set_rules('cabinet_image', 'Schematic Image', 'required');
+				}*/
+			}
+                
+		if ($this->form_validation->run() == false) {
+                foreach ($_POST as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+                foreach ($_FILES as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+                $response = ['status' => false, 'errors' => $errors];
+
+                echo json_encode($response);
+                exit;
+            } else {
+
+		$dimensions_label = @$_POST['dimensions_label'];
+		$dimensions_value = @$_POST['dimensions_value'];
+
+		$image = '';
+
+		if(!empty($_FILES['cabinet_image']['name']))	
+		{
+
+			$config['upload_path'] = 'assets/admin/cabinet_img/';
+			$config['allowed_types'] = 'jpg|jpeg|png';
+			$config['file_name'] = $_FILES['cabinet_image']['name'];
+			//Load upload library and initialize configuration
+			$this->load->library('upload',$config);
+			$this->upload->initialize($config);
+			
+			if($this->upload->do_upload('cabinet_image')){
+				$uploadData = $this->upload->data();
+				$image = $uploadData['file_name'];
+			}
+			else
+			{
+				$error = array('error' => $this->upload->display_errors());
+				$errors['cabinet_image'] = "Only .JPG,.JPEG and .PNG files are allowed.";			 
+				$response = ['status' => false, 'errors' => $errors];
+				echo json_encode($response);
+				exit;
+			}
+		}
+		else
+		{
+			$image = 'no_image.jpg';
+		}
+
+		$newdate = '';	
+			if(!empty($_POST['datepicker'])){	
+				$sec = strtotime($_POST['datepicker']);  	
+		    	//converts seconds into a specific format 	
+		        $newdate = date ("Y-m-d", $sec);				
+			}  
+
+		$data = array(
+			'cabinets_name' => $_POST['select_cabinet_val'],
+			'cabinet_color' => $_POST['select_cabinet_color'],
+			'label' => $_POST['cabinets_product_label'],
+			'sku' => $_POST['cabinets_product_sku'],
+			'weight' => $_POST['cabinets_product_weight'],
+			'cost' => $_POST['cabinets_product_cost'],
+			'description' => $_POST['cabinets_product_description'],
+			'manufacture_date' =>  isset($newdate) ? $newdate : "",
+			'dimensions_label' => $dimensions_label,
+			'dimensions_value' => $dimensions_value,
+			'quantity' => $quantity,
+			'image' => isset($image) ? $image : "",
+		);
+
+		$lastID = $this->Admin_Model->insert_cabinet_product_data($data);
+
+ 		$this->load->model('Quickbook_Model');
+ 		$this->createToken();
+		$this->Quickbook_Model->inventory_create($lastID, $data);
+		
+		$response = 'success';
+		$this->session->set_tempdata('update_cab','Your cabinets product is added successfully.',5);
+        echo json_encode($response);
+        exit;
+        }
+	 }	
+
+	public function list_cabinets_product_data()
+	{
+		$data['title'] ="Cabinets";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_all_cabinet_product();
+			$data['all_cabinets_product'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/list_cabinets_product.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function cabinets_product_edit()
+	{
+		$data['title'] ="Cabinets";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$selectDoorColors['fields'] ='label,id';
+			$selectDoorColors['table'] ='cabinets_product';
+			$selectDoorColors['where'] = array('cabinets_name' => 25);
+			$doorColors = $this->Common_Model->Select($selectDoorColors);
+			$data['door_colors'] = $doorColors;
+
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->edit_cabinet_product($id);
+			$data['edit_cabinets_product_val'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/update_cabinets_product.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function cabinets_product_view()
+	{
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->edit_cabinet_product($id);
+			$data['edit_cabinets_product_val'] = $result;
+			
+			$this->load->view('admin/include/header.php');
+			$this->load->view('admin/view_cabinets_product.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function cabinets_product_update()
+	{
+		if($_POST['update_select_cabinet_val'] == 25)
+		{
+			$this->form_validation->set_rules('update_select_cabinet_val', 'Select Cabinet Name', 'required');
+            $this->form_validation->set_rules('update_cabinets_product_label', 'Label', 'required');
+            /*if (empty($_FILES['cabinet_image']['name']))
+				{
+				    $this->form_validation->set_rules('cabinet_image', 'Schematic Image', 'required');
+				}*/
+		}
+		else
+		{
+
+				$color = $_POST['update_select_cabinet_color'];
+				$sku = $_POST['update_cabinets_product_sku'];
+				$old_color = $_POST['old_cabinet_color'];
+				$old_sku = $this->input->post('old_sku');
+
+
+				$selectDoorData['fields'] ='*';
+				$selectDoorData['table'] ='cabinets_product';
+				$selectDoorData['where'] = array('sku' => $sku,'cabinet_color'=>$color);
+				$doorData = $this->Common_Model->Select($selectDoorData);
+				//pr($doorData);
+				if($old_color != $color && $old_sku == $sku || $old_color == $color && $old_sku != $sku || $old_color != $color && $old_sku != $sku ){
+					if(!empty($doorData)){
+						$response ="Exists";
+						echo json_encode($response);
+						return false;
+					}
+				}
+
+ 				/*$old_sku = $this->input->post('old_sku');
+				$new_sku = $this->input->post('update_cabinets_product_sku');*/
+
+
+				$this->form_validation->set_rules('update_select_cabinet_val', 'Select Cabinet Name', 'required');
+				$this->form_validation->set_rules('update_select_cabinet_color', 'Select Cabinet Color', 'required');
+                $this->form_validation->set_rules('update_cabinets_product_label', 'Label', 'required');
+                $this->form_validation->set_rules('update_cabinets_product_description', 'Description', 'required');
+                //if($old_sku != $new_sku){
+                	$this->form_validation->set_rules('update_cabinets_product_sku', 'SKU', 'required');
+				//}
+				$this->form_validation->set_rules('update_cabinets_product_weight', 'Weight', 'required');
+				$this->form_validation->set_rules('update_cabinets_product_quantity', 'Quantiy', 'required');
+                $this->form_validation->set_rules('update_cabinets_product_cost', 'Cost', 'required|is_numeric');
+                //$this->form_validation->set_rules('datepicker', 'Manufacture Date', 'required');
+                /*if (empty($_FILES['update_cabinet_image']['name']))
+				{
+				    $this->form_validation->set_rules('update_cabinet_image', 'Schematic Image', 'required');
+				}
+*/
+		}		
+                
+		if ($this->form_validation->run() == false) {
+                foreach ($_POST as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+               
+                $response = ['status' => false, 'errors' => $errors];
+                
+                echo json_encode($response);
+                exit;
+            } else {
+
+		$dimensions_label = @$_POST['dimensions_label'];
+		$dimensions_value = @$_POST['dimensions_value'];
+
+		$image = '';
+
+		if(!empty($_FILES['update_cabinet_image']['name']))
+		{
+			$config['upload_path'] = 'assets/admin/cabinet_img/';
+			$config['allowed_types'] = 'jpg|jpeg|png|gif';
+			$config['file_name'] = $_FILES['update_cabinet_image']['name'];			
+			//Load upload library and initialize configuration
+			$this->load->library('upload',$config);
+			$this->upload->initialize($config);
+			
+			if($this->upload->do_upload('update_cabinet_image')){
+				$uploadData = $this->upload->data();
+				$image = $uploadData['file_name'];
+			}
+			else
+			{
+				$error = array('error' => $this->upload->display_errors());
+				$errors['update_cabinet_image'] = "Only .JPG,.JPEG and .PNG files are allowed.";			 
+				$response = ['status' => false, 'errors' => $errors];
+				echo json_encode($response);
+				exit;
+			}
+		}
+		else
+		{
+			$image = $_POST['cabinet_img_name'];
+		}
+
+		$manu_date = "";	
+			if(!empty($_POST['datepicker'])){	
+				$manu_date = date('Y-m-d',strtotime($_POST['datepicker']));				
+			}
+			
+		$data = array(
+			'update_select_cabinet_val' => $_POST['update_select_cabinet_val'],
+			'update_select_cabinet_color' => $_POST['update_select_cabinet_color'],
+			'update_cabinets_product_label' => $_POST['update_cabinets_product_label'],
+			'update_cabinets_product_sku' => $_POST['update_cabinets_product_sku'],
+			'update_cabinets_product_weight' => $_POST['update_cabinets_product_weight'],
+			'update_cabinets_product_cost' => $_POST['update_cabinets_product_cost'],
+			'update_cabinets_product_description' => $_POST['update_cabinets_product_description'],
+			'quantity' => $_POST['update_cabinets_product_quantity'],
+
+
+			'dimensions_label' => $dimensions_label,
+
+			'dimensions_value' => $dimensions_value,
+
+			'image' => $image,
+
+			'edit_id' => $_POST['edit_id'],
+			'manufacture_date' => $manu_date,
+		);
+		$this->Admin_Model->update_cabinets_data($data);
+		//redirect('admin/list_cabinets_product_data');
+
+		$id = $_POST['edit_id'];
+		$selectData['fields'] ='quickbook_product_id';
+		$selectData['table'] ='cabinets_product';
+		$selectData['where'] = array('id' => $id);
+		$selectData['format'] = 'row';
+		$cabinetData = $this->Common_Model->Select($selectData);
+		$quick_id = $cabinetData['quickbook_product_id'];
+		
+		$this->load->model('Quickbook_Model');
+ 		$this->createToken();
+		$this->Quickbook_Model->inventory_update_all_data_shift($quick_id,$data);
+
+		    $response = 'success';
+         	$this->session->set_tempdata('update_cab','Your cabinets product is updated successfully.',5);
+                //exit;
+            }
+            echo json_encode($response);
+	}
+	public function cabinets_product_delete()
+	{
+		$id = $this->uri->segment(3);
+		$this->Admin_Model->delete_cabinets_product_data($id);
+		$this->session->set_tempdata('update_cab','Your cabinets product record is deleted successfully.',5);
+		redirect('admin/list_cabinets_product_data');
+	}
+	public function insert_order_val()
+	{	
+		$roomlabel = $_POST['roomlabel'];
+		$rooms_id = $_POST['roomlabel_id'];
+		$room_data_com = array_combine($rooms_id,$roomlabel);
+		$room_arry = array();
+		foreach($room_data_com as $key => $val)
+		{
+			//$key = $key+1;
+			$room_arry[$val] = array(
+				'checkbox_val1' => $_POST['checkbox_val1'.$key.''],
+				'checkbox_val2' => $_POST['checkbox_val2'.$key.''],
+				'product_sku' => $_POST['product_sku'.$key.''],
+				'product_weight' => $_POST['product_weight'.$key.''],
+				'product_quantity' => $_POST['product_quantity'.$key.''],
+				'product_cost' => $_POST['product_cost'.$key.''],
+				'product_count_cost' => $_POST['product_count_cost1'.$key.''],
+				'product_cabinets_id' => $_POST['product_cabinets_id'.$key.''],	
+				'product_name' => $_POST['product_name'.$key.''],
+				'product_ids' => $_POST['product_ids'.$key.''],
+				'product_cabinets_color' => $_POST['product_cabinets_color'.$key.''],
+				'product_cabinets_description' => $_POST['product_cabinets_description'.$key.'']			
+			);
+		}
+		
+		$data = array(
+			'user_id' => $_SESSION['logged_in']['userid'],
+			'bill_to_name' => $_POST['bill_to_name'],
+			'bill_to_address' => $_POST['bill_to_address'],
+			'bill_to_email' => $_POST['bill_to_email'],
+			'bill_to_phone' => $_POST['bill_to_phone'],
+			'ship_to_name' => isset($_POST['ship_to_name']) ? $_POST['ship_to_name'] : "",
+			'ship_to_address' => isset($_POST['ship_to_address']) ? $_POST['ship_to_address'] : "",
+			'ship_to_email' => isset($_POST['ship_to_email']) ? $_POST['ship_to_email'] : "",
+			'ship_to_phone' => isset($_POST['ship_to_phone']) ? $_POST['ship_to_phone'] : "",
+			/*'purchase_order_name' => $_POST['purchase_order_name'],
+			'invoice_number' => $_POST['invoice_number'],*/
+			'product_img_src' => $_POST['product_img_src'],
+			'product_img_name' => $_POST['product_img_name'],
+			'inventory_val' => $_POST['inventory_val'],
+			'product_description_val' => $_POST['product_description_val'],
+			'job_name' => $_POST['job_name'],
+			/*'checkbox_val1' => json_encode($_POST['checkbox_val1']),
+			'checkbox_val2' => json_encode($_POST['checkbox_val2']),
+			'product_sku' => json_encode($_POST['product_sku']),
+			'product_weight' => json_encode($_POST['product_weight']),
+			'product_cost' => json_encode($_POST['product_cost']),
+			'product_cabinets_id' => json_encode($_POST['product_cabinets_id']),*/
+			'room_data' => json_encode($room_arry),
+			'cart_product_weight' => $_POST['cart_product_weight'],
+			'all_cart_total' => $_POST['all_cart_total'],
+			'order_comment' => $_POST['order_comment']
+		);
+
+/*print_r($data);
+die();
+	*/	if($_POST['save_quote_mod_btn'])
+		{
+			$saved_quote_id = $_POST['quote_saved_id'];
+			$user_id = $_SESSION['logged_in']['userid'];
+			$userdata['table'] = "user_register";
+			$userdata['where'] = array("id" => $user_id);
+			$userDetails = $this->Common_Model->Select($userdata);
+
+			$bill_to_name = $userDetails[0]['first_name']." ".$user_aff_Details[0]['last_name'];
+			$bill_to_address = $userDetails[0]['address'];
+			$bill_to_email = $userDetails[0]['email'];
+			$bill_to_phone = $userDetails[0]['cell_phone'];
+
+
+
+			if(!empty($_SESSION['affiliate_id']) && isset($_SESSION['affiliate_id'])){
+				$user_id = $_SESSION['affiliate_id'];
+				$user_aff_data['table'] = "user_register";
+				$user_aff_data['where'] = array("id" => $user_id);
+				$user_aff_Details = $this->Common_Model->Select($user_aff_data);
+
+				$ship_to_name = $user_aff_Details[0]['first_name']." ".$user_aff_Details[0]['last_name'];
+				$ship_to_address = $user_aff_Details[0]['address'];
+				$ship_to_email = $user_aff_Details[0]['email'];
+				$ship_to_phone = $user_aff_Details[0]['cell_phone'];
+
+			} else {
+
+				$ship_to_name = $userDetails[0]['first_name']." ".$user_aff_Details[0]['last_name'];
+				$ship_to_address = $userDetails[0]['address'];
+				$ship_to_email = $userDetails[0]['email'];
+				$ship_to_phone = $userDetails[0]['cell_phone'];
+
+			}
+
+			if($bill_to_address == NULL){
+				$bill_to_address = " ";
+			}
+
+			if($bill_to_phone == NULL){
+				$bill_to_phone = " ";
+			}
+
+			if($ship_to_address == NULL){
+				$ship_to_address = " ";
+			}
+
+			if($ship_to_phone == NULL){
+				$ship_to_phone = " ";
+			}
+
+			$data = array(
+				'user_id' => $_SESSION['logged_in']['userid'],
+				'bill_to_name' => $bill_to_name,
+				'bill_to_address' => $bill_to_address,
+				'bill_to_email' => $bill_to_email,
+				'bill_to_phone' => $bill_to_phone,
+				'ship_to_name' => $ship_to_name,
+				'ship_to_address' => $ship_to_address,
+				'ship_to_email' => $ship_to_email,
+				'ship_to_phone' => $ship_to_phone,				
+				'product_img_src' => $_POST['product_img_src'],
+				'product_img_name' => $_POST['product_img_name'],
+				//'inventory_val' => $_POST['inventory_val'],
+				'product_description_val' => $_POST['product_description_val'],
+				'job_name' => $_POST['job_name'],
+				'room_data' => json_encode($room_arry),
+				'cart_product_weight' => $_POST['cart_product_weight'],
+				'all_cart_total' => $_POST['all_cart_total'],
+				'quote_name' => $_POST['quote_name'],
+				'order_comment' => $_POST['order_comment'],
+				'affiliate_id' => isset($_POST['affiliate_id']) ? $_POST['affiliate_id'] : "",
+ 			);
+			if($saved_quote_id > 0){
+		 		$data['val'] = $data;
+				$data['cond'] = array('id' => $saved_quote_id);
+				$data['table'] = "my_quote";
+				$result = $this->Common_Model->update($data);
+		 	}else{
+		 		$this->Admin_Model->insert_order_data($data);	
+		 	}
+			//$this->Admin_Model->insert_order_data($data);
+			redirect('admin/teamcabinets_dashboard');
+		}elseif(isset($_POST['process_order_btn'])){			
+			$this->session->set_userdata('cart_data', $data);
+			if($_POST['affiliate_id']){
+				redirect('admin/cart_checkout_product/'.$_POST['affiliate_id']);
+			}
+			else
+			{				
+				redirect('admin/cart_checkout_product');
+			}
+		}elseif(isset($_POST['print_btn'])){
+			$id = $this->Admin_Model->insert_order_data1($data);
+			redirect(base_url()."admin/print_page/".$id);
+		}	
+	}
+	public function cart_checkout_product()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			if($this->uri->segment(3)){
+				$user_id =$this->uri->segment(3);
+			}else
+			{				
+				$user_id = $_SESSION['logged_in']['userid'];
+			}			// $sales_tax_percentage = $this->Admin_Model->getSiteOptionValueByKey('sales_tax_percentage');
+			$userDetails = $this->Admin_Model->edit_select_user($user_id);
+			$userCity = $userDetails[0]->county;
+
+			$sales_tax_percentage = $this->taxcal($userCity);
+
+			$result = $this->Admin_Model->get_order_quote_data($user_id);
+			$data['sales_tax_percentage'] = $sales_tax_percentage;
+			 $_SESSION['tax_rate']  = $sales_tax_percentage;
+			$data['quote_data'] = $result;
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/cart.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}	
+ 	public function commCalculation()
+	{
+		$cartAmount = $_POST['all_cart_total'][0];
+		if($_POST['affiliate_id'] > 0){
+			$userSelect['fields'] = "point_factor,parent_id,user_type";
+			$userSelect['table'] ='user_register';
+			$userSelect['where'] = array('id' => $_POST['affiliate_id']);
+			$userSelect['format'] = 'row';
+			$userDetails = $this->Common_Model->Select($userSelect);		 
+			$userPointFactor = $userDetails['point_factor'];
+			$parentID = $userDetails['parent_id'];
+			$customerType = $userDetails['user_type'];
+		}	
+		else
+		{
+ 			$userPointFactor = $_SESSION['logged_in']['point_factor'];
+			$parentID = $_SESSION['logged_in']['parent_id'];
+			$customerType = $_SESSION['logged_in']['role']; 
+		}	
+		//Get Parent Point factor
+		$parentSelect['fields'] ='point_factor,user_type';
+		$parentSelect['table'] ='user_register';
+		$parentSelect['where'] = array('id' => $parentID);
+		$parentSelect['format'] = 'row';
+		$parentData = $this->Common_Model->Select($parentSelect);
+		$parentPointFactor = $parentData['point_factor'];
+		$parentUserType = $parentData['user_type'];		
+		//End Get Parent Point factor 
+
+
+		/*Get admin point factor*/
+		$adminSelect['fields'] ='point_factor';
+		$adminSelect['table'] ='user_register';
+		$adminSelect['where'] = array('user_type' => "admin");
+		$adminSelect['format'] = 'row';
+		$adminData = $this->Common_Model->Select($adminSelect); 
+		$adminPointFactor = $adminData['point_factor'];
+
+		$finalData['mgfCommission'] =	$cartAmount * $adminPointFactor;
+		$finalData['repCommission'] = 0;
+		$finalData['sub_aff_commission'] = 0;
+		$finalData['affCommission'] =	0;			
+		if($customerType == "representatives")
+		{
+			$finalData['repCommission'] =	$cartAmount * $userPointFactor;				
+			$finalData['affCommission'] =	0;			
+		}
+		else
+		{	
+			if($parentUserType == "representatives" && $parentsUserType != "admin")
+			{
+				$finalData['repCommission'] = $cartAmount * $parentPointFactor;				
+				$finalData['affCommission'] = $cartAmount * $userPointFactor;				
+			}
+			else
+			{
+				$finalData['affCommission'] = $cartAmount * $parentPointFactor;				
+				$finalData['sub_aff_commission'] =	$cartAmount * $userPointFactor;				
+			}
+
+			/*In case User has no Parent*/
+			if($parentID == 0)
+			{
+				$finalData['affCommission'] = $cartAmount * $userPointFactor;
+				$finalData['sub_aff_commission'] = 0;
+			}
+		}
+		return $finalData;
+	}
+	public function order_data_insert()
+	{ 		
+		$productID = array();
+		$roomData = json_decode($_POST['room_data']);
+		foreach($roomData as $key => $val){
+			$sku[] =$val->product_sku;
+			$cost[] = $val->product_cost;
+			$quantity[] = $val->product_quantity;
+
+		}
+		$allSku = array();
+		foreach($sku as $val)                                /*Get All Sku no of the product*/
+		{	
+			foreach($val as $v2){
+				array_push($allSku,$v2);
+			}
+		}
+
+		$allProPrice = array();
+		foreach($cost as $val)                                /*Get All Cost of the product*/
+		{	
+			foreach($val as $v2){
+				array_push($allProPrice,$v2);
+			}
+		}
+
+		$allProQuantity = array();
+		foreach($quantity as $val)                            /*Get All quantity of the product*/
+		{	
+			foreach($val as $v2){
+				array_push($allProQuantity,$v2);
+			}
+		}
+
+		$allCost = array();		
+		foreach ($allProQuantity as $key => $val1) {
+		  $val2 = $allProPrice[$key];
+		  $allCost[$key] = $val2 . "-" . $val1;
+		}
+
+		$allQuantSku = array();		
+		foreach ($allProQuantity as $key => $val1) {
+		  $val2 = $allSku[$key];
+		  $allQuantSku[$key] = $val2 . "-" . $val1;
+		}
+
+		$finalProductIds = array();
+		$finalSku = $allQuantSku;
+		$finalPrice = $allCost;		
+		$commissionData = $this->commCalculation();
+		$this->load->model('Payment_Model');
+		$paytraceResult  = $this->Payment_Model->index();	
+ 		if($paytraceResult['success'] == 1 )
+		{
+			$transaction_pro_id = $paytraceResult['transaction_id'];
+			//Calculate tax 
+			// $sales_tax_percentage = $this->Admin_Model->getSiteOptionValueByKey('sales_tax_percentage');
+			$sales_tax_percentage = $_SESSION['tax_rate'];
+			$amount = $_POST['all_cart_total'][0];
+			$sales_tax = number_format( ( ($amount * $sales_tax_percentage) / 100),2);
+			$order_amount = $sales_tax + $amount; 
+		 
+			$data = array(
+				'user_id' => $_SESSION['logged_in']['userid'],
+				'bill_to_name' =>  json_encode(array($_POST['bill_to_name'])),
+				'bill_to_address' =>json_encode(array($_POST['bill_to_address'])),
+				'bill_to_email' => json_encode(array($_POST['bill_to_email'])),
+				'bill_to_phone' => json_encode(array($_POST['bill_to_phone'])),
+				'ship_to_name' => json_encode(array($_POST['ship_to_name'])),
+				'ship_to_address' => json_encode(array($_POST['ship_to_address'])),
+				'ship_to_email' => json_encode(array($_POST['ship_to_email'])),
+				'ship_to_phone' => json_encode(array($_POST['ship_to_phone'])),
+				'purchase_order_name' => json_encode($_POST['purchase_order_name']),
+				'invoice_number' => json_encode($_POST['invoice_number']),
+				'product_img_src' => json_encode($_POST['product_img_src']),
+				'product_img_name' => json_encode($_POST['product_img_name']),
+				'inventory_val' => json_encode($_POST['inventory_val']),
+				'product_description_val' => json_encode($_POST['product_description_val']),
+				'cart_product_weight' => json_encode($_POST['cart_product_weight']),
+				'all_cart_total' => json_encode($_POST['all_cart_total']),
+				'job_name' => json_encode($_POST['job_name']),
+				'order_comment' => json_encode($_POST['order_comment']),
+				'order_amount' =>  $order_amount,
+				'amount' =>  $amount,
+				'tax' =>  $sales_tax,
+				/*'product_sku' => json_encode($_POST['product_sku']),
+				'checkbox_val1' => json_encode($_POST['checkbox_val1']),
+				'checkbox_val2' => json_encode($_POST['checkbox_val2']),
+				'product_weight' => json_encode($_POST['product_weight']),
+				'product_cost' => json_encode($_POST['product_cost']),
+				'product_cabinets_id' => json_encode($_POST['product_cabinets_id']),*/
+				'room_data' => $_POST['room_data'],
+				'checkout_fname' => $_POST['checkout_fname'],
+				'checkout_lname' => $_POST['checkout_lname'],
+				'checkout_address' => $_POST['checkout_address'],
+				'checkout_city' => $_POST['checkout_city'],
+				'checkout_state' => $_POST['checkout_state'],
+				'checkout_zipcode' => $_POST['checkout_zipcode'],
+				'transaction_pro_id' => $transaction_pro_id,
+				'sales_tax' => $sales_tax_percentage,
+				'paytrace_response' => json_encode($paytraceResult),
+				'status' => "PAID",
+				'mfg_comm' => $commissionData['mgfCommission'],
+				'rep_comm' => $commissionData['repCommission'],
+				'aff_comm' => $commissionData['affCommission'],
+				'sub_aff_commission' => $commissionData['sub_aff_commission'],
+			);
+			/*Order for Affiliate by representatives*/
+			if($_POST['affiliate_id'] > 0)
+			{
+ 				$data['affiliate_id'] = $_SESSION['logged_in']['userid'];
+ 				$data['user_id'] = $_POST['affiliate_id'];			
+			}
+
+  			$result = $this->Admin_Model->insert_cart_data($data);
+			 /*print_r($this->db->last_query());die;*/
+			$response = $result['result'];
+			$lastID = $result['last_id'];
+
+			$last_order_data = $this->Admin_Model->get_all_order_data($lastID);
+			
+			if($response == '1')
+			{
+			// Email for user
+ 
+					
+					$this->load->model('Quickbook_Model');
+					//$this->load->model('Quickbook_Model2');
+
+					$this->createToken();
+					$this->Quickbook_Model->invoice_create($data,$finalSku,$finalPrice,$lastID);
+ 
+
+		 			$username = json_encode($this->input->post('bill_to_name'));
+					$to_email = json_encode($this->input->post('bill_to_email'));
+
+
+			   		$replaceString = array('"',']','[');
+					$username = str_replace($replaceString,'', $username);
+					$username = ucwords($username);
+		 			$to_email = str_replace($replaceString,'', $to_email);
+
+					$user_sub = "Your order placed successfully.";
+					 			
+					$user_msg .= 'Dear '.$username.' <br><br>';
+					$user_msg .= 'Thank you for placing an order with Team Cabinet. <br><br>';				
+					$user_msg .= 'Team,<br>';	
+					$user_msg .= 'Team Cabinets';  			
+
+					$email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords($username),
+		            'BODY_MESSAGE' => $user_msg,
+		            );
+			        $email_header = array(
+			            'to_email'  => $to_email,
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);
+
+					//Email For Admin
+		    		$to_email = ADMIN_EMAIL;
+ 		    		$user_sub = "New Order Placed.";
+					$admin_msg .= 'Hello Admin<br><br>';			
+					$admin_msg .= $username.' has placed an order with Team Cabinet. Please check in the order list.';
+
+					 
+					 $email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords($username),
+		            'BODY_MESSAGE' => $admin_msg,
+		            );
+		 
+
+			        $email_header = array(
+			            'to_email'  => $to_email,
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);
+
+
+		    		//  An third Email content 
+/*		    		$to_email = SALE_EMAIL;
+ 		    		$user_sub = "New Order Placed.";
+					$admin_msg1 .= 'Hello Admin<br><br>';			
+					$admin_msg1 .= $username.' has placed an order with Team Cabinet. Please check in the order list.';
+
+					 
+					 $email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords($username),
+		            'BODY_MESSAGE' => $admin_msg1,
+		            );
+		 
+
+			        $email_header = array(
+			            'to_email'  => $to_email,
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);*/
+
+
+		    		$data['full_order_data'] = $last_order_data;
+					$mail_body = $this->load->view('admin/teamcabinets/email_template/pick_list_email.php',$data, TRUE);
+			
+					$to_email = SALE_EMAIL;
+		    		$user_sub = "New Order Request";
+					 
+					 
+					 $email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords($username),
+		            'BODY_MESSAGE' => $mail_body,
+		            );
+		 
+
+			        $email_header = array(
+			            'to_email'  => $to_email,
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);
+		   
+		    		// End of 3rd email content
+
+		      	$this->session->set_tempdata('order_msg','Your order placed successfully.',5);
+				$this->Admin_Model->delete_quote_data($_SESSION['quote_data_id']);
+				unset($_SESSION['quote_data_id']);
+				unset($_SESSION['cart_data']);
+				redirect('admin/teamcabinets_dashboard');
+			}
+		}else
+		{
+			$this->session->set_tempdata('order_msg','',5);
+			 //print_r($this->authorize_net->getError());die;
+			@session_start();
+		    $_SESSION['authorize_payment_err'] = $paytraceResult['status_message'];
+			redirect('admin/cart_checkout_product');
+		}
+	
+	}
+	public function view_full_order_details()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_all_order_data($id);
+			$data['order_data'] = $result;
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/view_all_order_data.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function view_full_quote_details()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_all_quote_data($id);
+			$data['quote_data'] = $result;
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/view_all_quote_data.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+
+	/* Delete full quote 15-07-2020*/
+	public function delete_full_quote()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$data['id'] = $id;
+			$data['table'] = "my_quote";
+			$result = $this->Common_Model->delete($data);
+			if($result == 1){
+				$this->session->set_tempdata('quote_delete_msg','Your quote has been deleted successfully.',5);
+			} else {
+				$this->session->set_tempdata('quote_delete_msg','Please try again.',5);
+			}
+			redirect('admin/list_quotes');
+		}
+		else
+		{
+			redirect('admin');
+		}	
+	}
+
+	/* Delete full quote 15-07-2020*/
+
+	public function print_page($id)
+	{
+		$last_quote_data = $this->Admin_Model->get_last_quote_data($id);
+		$data['last_quote_data'] = $last_quote_data;
+		//$this->load->view('admin/teamcabinets/include/header.php');
+		//$this->load->view('admin/teamcabinets/include/sidebar.php');
+		$this->load->view('admin/teamcabinets/print_order_data.php',$data);
+		//$this->load->view('admin/teamcabinets/include/footer.php');
+	}
+	public function admin_order_print($id)
+	{
+		$last_order_data = $this->Admin_Model->get_admin_print_order_data($id);
+		$data['order_data'] = $last_order_data;
+		$this->load->view('admin/print_order_data.php',$data);
+	}	
+	public function list_claims()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$user_id = $this->session->userdata['logged_in']['userid'];
+			$parentID = $this->session->userdata['logged_in']['parent_id'];
+			$repName = "No Representative";
+			if($parentID > 0)
+			{
+				$parentDetails = $this->Admin_Model->edit_select_user($parentID);
+				$repName = $parentDetails[0]->username;
+			}
+			$data['repName'] = $repName;
+
+			$user_claims_data = $this->Admin_Model->get_user_claims($user_id);
+			$data['claims_data'] = $user_claims_data;
+			
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/list_claims.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function list_downloads()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$type = $_SESSION['logged_in']['role'];
+			$result = $this->Admin_Model->get_upload_document1($type);
+			$data['get_upload_file'] = $result;
+			
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/list_downloads.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function list_uploads()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/list_uploads.php');
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function add_uploads()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/add_uploads.php');
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function upload_file_insert()
+	{
+		$this->form_validation->set_rules('custom_file_description', 'Description', 'required');
+        
+        if (empty($_FILES['custom_file_upload']['name']))
+		{
+		    $this->form_validation->set_rules('custom_file_upload', 'File input', 'required');
+		}
+        
+
+
+		if ($this->form_validation->run() == false) {
+                foreach ($_POST as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+                $response = ['status' => false, 'errors' => $errors];
+                echo json_encode($response);
+                exit;
+        } 
+        else
+        {
+			$config['upload_path'] = 'assets/user_uploads';
+
+			$config['allowed_types'] = 'jpg|jpeg|png|doc|docx';
+			$this->load->library('upload', $config);
+						$this->upload->initialize($config);
+
+				if (!$this->upload->do_upload('custom_file_upload')) 
+				{
+					
+					/*$error = array('error' => $this->upload->display_errors());
+
+					session_start();
+					$_SESSION['file_upload_err'] = $error['error'];*/
+					$error = array('error' => $this->upload->display_errors());
+					$errors['custom_file_upload'] = "Only .JPG,.JPEG,.DOC,.DOCX and .PDF files are allowed.";					 
+					$response = ['status' => false, 'errors' => $errors];
+					echo json_encode($response);
+					exit;
+				}
+				else
+				{
+					$user_id = $_SESSION['logged_in']['userid'];
+					$data = array('image_metadata' => $this->upload->data(), 'description'=> $this->input->post('custom_file_description'));
+					$this->Admin_Model->insert_upload_document($data,$user_id);
+					//echo json_encode(value)
+					$response = 'success';
+	                echo json_encode($response);
+	                exit;
+					//redirect('admin/list_upload_file');
+				}
+		}	
+	}
+	public function list_upload_file()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$user_id = $_SESSION['logged_in']['userid'];
+			$result = $this->Admin_Model->get_user_upload_file($user_id);
+			$data['upload_file'] = $result;
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/list_uploads.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function update_upload_file()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_select_file_data($id);
+			$data['user_select_data'] = $result;
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/update_select_file.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function upload_file_edit()
+	{
+		unlink('assets/user_uploads/'.$_POST['edit_select_file']);
+		$config['upload_path'] = 'assets/user_uploads';
+		$config['allowed_types'] = 'gif|jpg|jpeg|png|iso|dmg|zip|rar|doc|docx|xls|xlsx|ppt|pptx|csv|ods|odt|odp|pdf|rtf|sxc|sxi|txt|exe|avi|mpeg|mp3|mp4|3gp';
+		$this->load->library('upload', $config);
+		if (!$this->upload->do_upload('update_custom_file_upload')) 
+		{
+			$error = array('error' => $this->upload->display_errors());
+			session_start();
+			$_SESSION['file_upload_err'] = $error['error'];
+		}else{
+			$user_id = $_POST['edit_id'];
+			$data = array('image_metadata' => $this->upload->data());
+			$this->Admin_Model->update_upload_document($data,$user_id);
+			redirect('admin/list_upload_file');
+		}
+	}
+	public function delete_upload_file()
+	{
+		$id = $this->uri->segment(3);
+		$result = $this->Admin_Model->delete_select_file_data($id);
+		redirect('admin/list_upload_file');
+	}
+	/*public function list_user_download_file()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_download_user');
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}*/
+	public function list_user_download_file()
+	{
+		$data['title'] ="User Uploads";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+/*			$result1 = $this->Admin_Model->get_user_select_file1();
+			$data['list_select_user_file'] = $result1;*/             //Previous Code
+
+			$orderData['table'] = "user_uploads as up"; 
+ 			$orderData['join'] = array('user_register as u' => 'up.user_id = u.id');
+ 			$orderData['fields'] = "up.id,CONCAT_WS(' ',u.first_name,u.last_name) as name,u.user_type,u.email,up.created_at,up.file_name,up.description";
+  			$data['list_select_user_file'] = $this->Common_Model->Select($orderData);     // Last Five Order
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/list_download_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function get_select_user_download_file()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$data = array(
+				'user_type' => $this->input->post('user_type')
+			);
+			$result = $this->Admin_Model->get_type_user_data($data);
+			$select_user_id = $result['0']->id;
+			$result1 = $this->Admin_Model->get_user_select_file($select_user_id);
+			$data['list_select_user_file'] = $result1;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_download_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function payment_getway_save()
+	{
+		$data['title'] ="Payment Gateway";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/add_payment_details');
+			$this->load->view('admin/include/footer');	
+		}else{
+			redirect('admin');
+		}
+	}
+	public function payment_gatway_info_insert()
+	{
+		$data = array(
+			'api_url' => $_POST['payment_gatway_api'],
+			'api_login_id' => $_POST['payment_gatway_login_id'],
+			'api_transaction_key' => $_POST['payment_gatway_transaction_key'],
+		);
+		$this->Admin_Model->insert_payment_gatway_info($data);
+		$this->session->set_tempdata('payment_msg','Your payment gateway information is added successfully.',5);
+		redirect('admin/payment_getway_list');
+	}
+	public function payment_getway_list()
+	{
+		$data['title'] ="Payment Gateway";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_payment_details();
+			$data['payment_details'] = $result;
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/list_payment_details',$data);
+			$this->load->view('admin/include/footer');	
+		}else{
+			redirect('admin');
+		}
+	}
+	public function edit_payment_details()
+	{
+		$data['title'] ="Payment Gateway";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_select_payment_details($id);
+			$data['edit_payment_details'] = $result;
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/update_payment_details',$data);
+			$this->load->view('admin/include/footer');	
+		}else{
+			redirect('admin');
+		}	
+	}
+	public function payment_gatway_info_update()
+	{
+		$data = array(
+			'api_url' => $_POST['update_payment_gatway_api'],
+			'api_login_id' => $_POST['update_payment_gatway_login_id'],
+			'api_transaction_key' => $_POST['update_payment_gatway_transaction_key'],
+			'edit_id' => $_POST['edit_id']
+		);
+		$this->Admin_Model->update_payment_gatway_info($data);
+		$this->session->set_tempdata('payment_msg','Your payment gateway information is updated successfully.',5);
+		redirect('admin/payment_getway_list');
+	}
+	public function delete_payment_details()
+	{
+		$id = $this->uri->segment(3);
+		$result = $this->Admin_Model->delete_select_payment_details($id);
+		$this->session->set_tempdata('payment_msg','Your payment gateway information is deleted successfully.',5);
+		redirect('admin/payment_getway_list');
+	}
+	/*public function order_list()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_type_wise_user1();
+			$data['all_user_data'] = $result;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_order_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}*/
+	public function order_list()
+	{
+		$data['title'] ="Orders";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+/*			$result2 = $this->Admin_Model->get_all_orders_list1();
+			$data['select_orders_list'] = $result2;*/     //Previous Code 
+
+
+ 			$orderData['table'] = "my_orders as o"; 
+ 			$orderData['order_by'] = "o.id"; 
+ 			$orderData['order_type'] = "DESC"; 
+ 			//$orderData['limit'] = "5"; 
+ 			$orderData['join'] = array('user_register as u' => 'o.user_id = u.id');
+ 			/*$orderData['fields'] = "o.id,CONCAT_WS(' ',u.first_name,u.last_name) as name,u.user_type,u.email,o.sub_aff_commission,o.created_at,o.cart_product_weight,o.order_amount,o.status,o.transaction_pro_id,o.mfg_comm,o.rep_comm,o.aff_comm";*/
+ 			$orderData['fields'] = "o.user_id,o.affiliate_id,o.id,CONCAT_WS(' ',u.first_name,u.last_name) as name,u.user_type,u.email,o.sub_aff_commission,o.created_at,o.cart_product_weight,o.order_amount,o.status,o.transaction_pro_id,o.mfg_comm,o.rep_comm,o.aff_comm";	
+  			$data['select_orders_list'] = $this->Common_Model->Select($orderData);     // Last Five Order
+
+
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/list_order_user',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}
+
+	public function order_delete($id = NULL){
+		 	$data['table'] = "my_orders"; 
+ 			$data['id'] = $id;
+ 			$result = $this->Common_Model->delete($data);
+ 			if($result == 1){
+ 				$this->session->set_tempdata('order_delete_msg','Your order deleted successfully.',5);
+ 				redirect('admin/order_list');
+ 			} else {
+ 				$this->session->set_tempdata('order_delete_msg','',5);
+ 			}
+
+	}
+
+
+	public function get_select_user_order()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$user_id = $_POST['user_name'];
+			$result2 = $this->Admin_Model->get_all_orders_list($user_id);
+			if(!empty($result2)){
+			$data['select_orders_list'] = $result2;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_order_user',$data);
+			$this->load->view('admin/include/footer');
+			}else{ redirect('admin/order_list'); }
+		}else{
+			redirect('admin');
+		}
+	}
+	public function main_admin_view_full_order_details()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_all_order_data($id);
+			$data['order_data'] = $result;
+			$this->load->view('admin/include/header.php');
+			$this->load->view('admin/view_full_order_data.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+
+	public function site_config()
+	{
+		$data['title'] ="Site Configuration";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_all_site_config_data();
+
+			$data['fields_data'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/update_config.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+
+	public function update_site_config()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$formData = $_POST;
+
+			if(is_array($formData) && count($formData) > 0)
+			{
+				foreach($formData as $optionKey => $optionValue)
+				{
+					$this->Admin_Model->get_update_site_config_by_value($optionKey, $optionValue);
+				}
+			}
+
+			redirect('admin/site_config');
+
+			
+		}else{
+			redirect('admin');
+		}
+	}
+
+	public function edit_profile()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$user_id = $_SESSION['logged_in']['userid'];
+
+			$user_data = $this->Admin_Model->edit_select_user($user_id);
+
+			$data['user_data'] = $user_data;
+
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/edit_profile.php', $data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+
+		}else{
+			redirect('admin');
+		}
+	}
+
+	public function update_edit_profile()
+	{
+       
+                $this->form_validation->set_rules('update_fname', 'Firstname', 'required');
+                $this->form_validation->set_rules('update_lname', 'Lastnaem', 'required');
+                $this->form_validation->set_rules('update_address', 'Address', 'required');
+                $this->form_validation->set_rules('update_city', 'City', 'required');
+                $this->form_validation->set_rules('update_county', 'County', 'required');
+                $this->form_validation->set_rules('update_state', 'State', 'required');
+                $this->form_validation->set_rules('update_zip', 'Zip', 'required|min_length[5]|max_length[6]|is_numeric');
+                $this->form_validation->set_rules('update_cell_phone', 'Cell Phone', 'required|is_numeric');
+                   
+                if ($this->form_validation->run() == false) {
+                        foreach ($_POST as $key => $val) {
+                            $errors[$key] = strip_tags(form_error($key));
+                        }
+
+                        
+                        $response = ['status' => false, 'errors' => $errors];
+
+                        echo json_encode($response);
+                        exit;
+                    } else {
+
+                            if (isset($this->session->userdata['logged_in']))
+                                {
+                                    //$dataToUpdate = array();
+
+                                    $user_id = $_SESSION['logged_in']['userid'];
+
+                                    $picture = 'no_image.jpg';
+                                    $updated_image = 'no_image.jpg';
+                                    if(!empty($_FILES['user_logo']['name'])){
+                                        $config['upload_path'] = 'assets/user_img/';
+                                        $config['allowed_types'] = 'jpg|jpeg|png|gif';
+                                        $config['file_name'] = $_FILES['user_logo']['name'];
+                                        
+                                        //Load upload library and initialize configuration
+                                        $this->load->library('upload',$config);
+                                        $this->upload->initialize($config);
+                                        
+                                        if($this->upload->do_upload('user_logo'))
+                                        {
+                                            $uploadData = $this->upload->data();
+                                            $picture = $uploadData['file_name'];
+
+                                            if($picture)
+                                            {
+                                                $updated_image = $picture;
+                                            }
+                                        }
+                                    }
+                                        $data = array(
+                                                    'image' => $updated_image,
+                                                    'username' => $this->input->post('update_username'),
+                                                    'first_name' => $this->input->post('update_fname'),
+                                                    'last_name' => $this->input->post('update_lname'),
+                                                    'address' => $this->input->post('update_address'),
+                                                    'city' => $this->input->post('update_city'),
+                                                    'state' => $this->input->post('update_state'),
+                                                    'zipcode' => $this->input->post('update_zip'),
+                                                    'cell_phone' => $this->input->post('update_cell_phone'),
+                                                    'county' => $this->input->post('update_county'),
+                                                    'email' => $this->input->post('update_email')
+                                                );
+										if($updated_image =="no_image.jpg"){
+											unset($data['image']);
+										}
+                                   $this->Admin_Model->update_user_profile($user_id, $data);
+
+							 	   //$this->load->model('Quickbook_Model');
+								   //$this->Quickbook_Model->update_customer($user_id, $data);
+                                    
+                                   	//if($result){
+
+                                    $response ="success";
+                               // }
+                        }
+                        echo json_encode($response);
+    }
+
+}
+
+	public function warehouse_pick_list()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_all_order_data($id);
+			$data['full_order_data'] = $result;
+			$this->load->view('admin/include/header.php');
+			$this->load->view('admin/list_warehouse_pick.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+	}
+
+	public function importCabinetImages()
+	{
+		$haveImages = array();
+
+		$result = $this->Admin_Model->get_all_cabinet_product();
+
+		if(is_array($result) && count($result) > 0)
+		{
+			foreach($result as $resultInfo)
+			{
+				$cabinetSKU = $resultInfo->sku;
+
+				$imageName = $cabinetSKU.'.PNG';
+
+				$photoPath = 'assets/admin/cabinet_img_org/'.$imageName;
+
+				if(file_exists($photoPath))
+				{
+					$haveImages[] = $resultInfo;
+
+					//echo $resultInfo->id .'--'.$imageName;
+					//echo '<br /><br />';
+
+					$this->Admin_Model->update_cabinets_image($resultInfo->id, $imageName);
+				}
+			}
+		}
+
+		echo '<pre>';
+		echo 'Found Images: ' . count($haveImages);
+		exit;
+	}
+	public function registor_process()
+	{
+		$username = $_POST['username'];
+		$firstname = $_POST['firstname'];
+		$lastname = $_POST['lastname'];
+		$useremail = $_POST['useremail'];
+		$userpwd = $_POST['userpwd'];
+		$usertype = $_POST['usertype'];
+		date_default_timezone_set("America/New_York");
+		$now = date('Y-m-d H:i:s');
+		
+		$result = $this->Admin_Model->get_type_wise_point_factor($usertype);
+		
+		$data = array(
+			'user_type'=>$usertype,
+			'username'=>$username,
+			'first_name'=>$firstname,
+			'last_name'=>$lastname,
+			'email'=>$useremail,
+			'password'=>$userpwd,
+			'point_factor' => $result['0']->id,
+			'status'=>'not_approval',
+			'create_at_date'=>$now	
+		);
+		
+		$this->db->insert('user_register',$data);
+		$last_id = $this->db->insert_id();
+		
+		$data = array(
+			'user_id'=>$last_id,
+			'user_name'=>$username,
+			'pwd'=>$userpwd,
+			'role'=>$usertype	
+		);
+		$this->db->insert('admin_login',$data);
+		
+		$this->load->library('email');
+		$this->email->from('management_portal.com', 'management_portal');
+		$this->email->to($useremail);
+		$this->email->subject('Thank you for your inquiry');
+		$this->email->message('Thank you for your inquiry.  Please be patient as we are reviewing your credentials.  If we have any questions, you will receive an email or a telephone call from our staff.  Thank you for choosing TEAM CABINET '.$usertype.'');
+
+		$this->email->send();
+		
+		echo "done"; exit;
+	}
+	/*public function get_point_factor()
+	{
+		$type = $_POST['select_val']; 
+		$result = $this->Admin_Model->get_type_wise_point_factor($type);
+		print_r($result); exit;
+	}*/	
+	public function approve_user_status()
+	{
+		$id = $this->uri->segment(3);
+		$result = $this->Admin_Model->get_user_info_by_id($id);
+		
+		$data = array(
+			'status' => "approval",
+			'update_id' => $id
+		);
+		$this->Admin_Model->update_user_status($data);
+		
+		$this->load->library('email');
+		$this->email->from('management_portal.com', 'management_portal');
+		$this->email->to($result['0']->email);
+		$this->email->subject('approved mail');
+		$this->email->message('your account has been approved. Your username is '.$result['0']->username.' and Password is '.$result['0']->password.'');
+
+		$this->email->send();
+		
+		redirect('admin/dashboard');
+	}
+	public function insert_claims_order()
+	{
+		$select_product = $_POST['get_select_checkbox_val'];
+
+		$product_arr = array();
+		$a=0;
+		foreach($select_product as $select_product1)
+		{
+			$val = json_decode($select_product1);
+			$this->load->library('upload');
+			$dataInfo = array();
+			$files = $_FILES;
+			$cpt = count($_FILES['claims_order_image_'.$val->sku.'']['name']);
+			for($i=0; $i<$cpt; $i++)
+			{           
+				$img_name = time().$files['claims_order_image_'.$val->sku.'']['name'][$i];
+				$_FILES['file']['name']= $img_name;
+				$_FILES['file']['type']= $files['claims_order_image_'.$val->sku.'']['type'][$i];
+				$_FILES['file']['tmp_name']= $files['claims_order_image_'.$val->sku.'']['tmp_name'][$i];
+				$_FILES['file']['error']= $files['claims_order_image_'.$val->sku.'']['error'][$i];
+				$_FILES['file']['size']= $files['claims_order_image_'.$val->sku.'']['size'][$i];    
+
+				$uploadPath = 'assets/claims_img/';
+				$config['upload_path'] = $uploadPath;
+				$config['allowed_types'] = 'jpg|jpeg|png|gif';
+
+				$this->load->library('upload', $config);
+				$this->upload->initialize($config);
+				
+				if($this->upload->do_upload('file')){
+					$dataInfo[] = $this->upload->data();
+				}
+			}
+			$img_name_arr = array();
+			foreach($dataInfo as $dataInfo1)
+			{
+				$img_name_arr[] = 	$dataInfo1['file_name'];
+			}
+			$impload_img = implode(',',$img_name_arr);
+			
+			$product_arr[$a]['room'] = $val->room;
+			$product_arr[$a]['sku'] = $val->sku;
+			$product_arr[$a]['weight'] = $val->weight;
+			$product_arr[$a]['cost'] = $val->cost;
+			$product_arr[$a]['cabinets_id'] = $val->cabinets_id;
+			$product_arr[$a]['image'] = $impload_img;
+			$product_arr[$a]['product_name'] = $val->product_name;
+			$product_arr[$a]['product_color'] = $val->product_color;
+			$product_arr[$a]['product_description'] = $val->product_description;
+		$a++; }
+		 
+		$claimsdata = array(
+			'claims_product_val' => $product_arr,
+			'claims_order_message' => $this->input->post('claims_order_message'),
+			/*'claims_order_image' => json_encode($img_name_arr),*/
+			'claims_order_id' => $this->input->post('claims_order_id'),
+			'claims_order_user_id' => $this->input->post('claims_order_user_id')
+		);
+/*print_r($product_arr);
+die;*/
+		$result = $this->Admin_Model->insert_claims_order_data($claimsdata);
+		if($result == 'done')
+		{
+			
+			$data['claims_data'] = $claimsdata;
+			$mail_body = $this->load->view('admin/teamcabinets/email_template/claims_email.php',$data, TRUE);
+			
+					$to_email = CLAIM_EMAIL;
+		    		$user_sub = "Order Claim Request";
+					 
+					 
+					 $email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords($username),
+		            'BODY_MESSAGE' => $mail_body,
+		            );
+		 
+
+			        $email_header = array(
+			            'to_email'  => $to_email,
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);
+		    		// Send to user
+		    		
+		 			$user_mail_body = $this->load->view('admin/teamcabinets/email_template/user_claims_email.php',$data, TRUE);
+
+					$to_email = $_SESSION['logged_in']['email'];
+		    		$user_sub = "Order Claim Request";
+
+					$email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords($username),
+		            'BODY_MESSAGE' => $user_mail_body,
+		            );
+			        $email_header = array(
+			            'to_email'  => $to_email,
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);
+
+			/*$this->load->library('email');
+			$config['mailtype'] = 'html';
+			$this->email->initialize($config);
+			
+			$this->email->from('management_portal.com', 'management_portal');
+			$this->email->to('team@teamcabinets.com'); 
+			
+			$this->email->subject('Claims Orders');
+			$this->email->message($mail_body);
+			
+			$this->email->send(); */
+		}	
+		redirect('admin/dashboard');
+	}
+	public function view_full_claim_details()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+           
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_full_claim_detail($id);
+			$data['full_claim_detail'] = $result;
+			$parentID = $this->session->userdata['logged_in']['parent_id'];
+			$repName = "No Representative";
+			if($parentID > 0)
+			{
+				$parentDetails = $this->Admin_Model->edit_select_user($parentID);
+				$repName = $parentDetails[0]->username;
+			}
+			$data['repName'] = $repName;
+
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/view_all_claim_data.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}	
+	}	
+	public function main_admin_claims_order()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$all_claims_data = $this->Admin_Model->get_all_claims();
+			$data['claims_data'] = $all_claims_data;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/list_claims_order',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function view_admin_full_claim_details()
+	{
+		if (isset($this->session->userdata['logged_in']))
+		{
+
+			$id = $this->uri->segment(3);
+			$result = $this->Admin_Model->get_full_claim_detail($id);
+			$data['full_claim_detail'] = $result;
+			
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/view_full_claim_detail',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+		
+	}
+	public function user_commissions_report()
+	{
+		$data['title'] = "Commissions Report";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			// $result = $this->Admin_Model->get_all_order();
+			// $data['all_order_data'] = $result;
+
+		$orderData['table'] = "my_orders as o"; 
+		$orderData['order_by'] = "o.created_at"; 
+		$orderData['order_type'] = "DESC"; 
+		// $orderData['limit'] = "1"; 
+		$orderData['join'] = array('user_register as u' => 'o.user_id = u.id');
+		$orderData['fields'] = "o.id,o.sub_aff_commission,o.mfg_comm,o.rep_comm,o.aff_comm,o.id,CONCAT_WS(' ',u.first_name,u.last_name) as name,o.created_at,o.order_amount,o.id";
+		$data['users'] = $this->Common_Model->Select($orderData);      
+
+		$this->load->view('admin/include/header',$data);
+		$this->load->view('admin/list_commissions_report',$data);
+		$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}	
+	public function set_admin_under_role()
+	{
+		$data['title'] = "Manage User Role";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_representatives_user();
+			$data['all_under_user_list'] = $result;
+			
+			$result1 = $this->Admin_Model->get_showroom_user();
+			$data['all_showroom_user_list'] = $result1;
+			
+			$result3= $this->Admin_Model->get_dealer_user();
+			$data['all_dealers_user_list'] = $result3;
+			
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/set_admin_under_role',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}	
+	public function insert_select_representatives()
+	{
+		$user_name = $_POST['user_name'];
+		$admin_id = $_POST['admin_id'];
+		$role_name = $_POST['role_name'];
+		
+		if($role_name == 'admin' || $role_name == 'distributors')
+		{
+			$data = array(
+				'user_name' => $user_name,
+				'admin_id' => $admin_id
+			);
+			$result = $this->Admin_Model->update_representatives_user($data);
+			redirect('admin/set_admin_under_role');
+		}		
+	}
+	public function insert_select_showroom_user()
+	{
+		$showroom_user_id = $_POST['showroom_user_id'];
+		$representatives_name = $_POST['representatives_name'];
+		
+		$data = array(
+			'showroom_user_id' => $showroom_user_id,
+			'representatives_name' => $representatives_name
+		);
+		$result = $this->Admin_Model->update_showroom_user($data);
+		redirect('admin/set_admin_under_role');
+	}
+	public function insert_select_dealer_user()
+	{
+		$dealer_user_id = $_POST['dealer_user_id'];
+		$representatives_name = $_POST['representatives_name'];
+		
+		$data = array(
+			'dealer_user_id' => $dealer_user_id,
+			'representatives_name' => $representatives_name
+		);
+		$result = $this->Admin_Model->update_dealer_user($data);
+		redirect('admin/set_admin_under_role');
+	}
+	public function insert_select_dealer_to_showroom()
+	{
+		$dealer_user_id = $_POST['dealer_user_id'];
+		$showroom_name = $_POST['showroom_name'];
+		
+		$data = array(
+			'dealer_user_id' => $dealer_user_id,
+			'showroom_name' => $showroom_name
+		);
+		$result = $this->Admin_Model->update_dealer_to_showroom_user($data);
+		redirect('admin/set_admin_under_role');
+	}
+	public function commission_report()
+	{	
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$role = $_SESSION['logged_in']['role'];
+			$user_id = $_SESSION['logged_in']['userid'];
+			$orderData['table'] = "my_orders as o"; 
+ 			$orderData['order_by'] = "o.created_at"; 
+ 			$orderData['order_type'] = "DESC"; 
+ 			//if($role == "representatives"){
+	 			$orderData['or_where'] = array('u.id' => $user_id,'u.parent_id' => $user_id);
+	 			if($role == "representatives"){
+	 			$orderData['where'] = array('o.rep_comm > ' =>0);
+	 		   }
+ 			// }
+ 			// else
+ 			// {
+ 			// 	$orderData['or_where'] = array('u.id' => $user_id,'o.affiliate_id' => $user_id);
+	 		// 	$orderData['and_where'] = array('u.parent_id !=' => $user_id,'u.aff_comm >' => 0);
+ 			// }
+
+ 			$orderData['join'] = array('user_register as u' => 'o.user_id = u.id');
+ 			$orderData['fields'] = "o.id,o.user_id,o.mfg_comm,o.rep_comm,o.aff_comm,o.id,o.sub_aff_commission,CONCAT_WS(' ',u.first_name,u.last_name) as name,o.created_at,o.order_amount";
+   			$data['users'] = $this->Common_Model->Select($orderData); 
+   				
+
+			$childData['table'] = "user_register";
+			$childData['fields'] = "count(*) as no_of_child";
+			$childData['format'] = "row";
+			$childData['where'] = array('parent_id' => $user_id);
+   			$childCount = $this->Common_Model->Select($childData); 
+   			$data['childCount'] = $childCount['no_of_child'];
+			$this->load->view('admin/teamcabinets/include/header.php');
+			$this->load->view('admin/teamcabinets/include/sidebar.php');
+			$this->load->view('admin/teamcabinets/view_all_user_order.php',$data);
+			$this->load->view('admin/teamcabinets/include/footer.php');
+		}else{
+			redirect('admin');
+		}		
+	}	
+	public function login_process()
+	{
+		$data = array(
+			'user_name' => $this->input->post('username'),
+			'pwd' => $this->input->post('pwd')
+		);
+		
+		$result = $this->Admin_Model->front_login($data);
+		if ($result == TRUE) { 
+			$user_name = $this->input->post('username');
+			
+			$result = $this->Admin_Model->read_user_information1($user_name);
+			
+			if (!empty($result)) {
+				$session_data = array(
+					'username' => $result[0]->username,
+					'userid' => $result[0]->id,
+					'role' => $result[0]->user_type
+				);
+				$this->session->set_userdata('logged_in', $session_data);
+				echo $result[0]->user_type;
+			}
+		
+		} else {
+			echo 'error';
+		}	
+	}
+	public function admin_manage_document()
+	{
+		$data['title'] ="Manage Documents";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_manage_document();
+			$data['all_manage_document'] = $result;
+		
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/list_manage_document',$data);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}
+	public function insert_manage_document()
+	{
+		$data['title'] ="Manage Documents";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/manage_document');
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}	
+	public function documents_insert()
+	{
+		$file_name = time().$_FILES['manage_document']['name'];
+		if(!empty($_FILES['manage_document']['name']))
+		{
+			$config['upload_path'] = 'assets/admin/manage_document/';
+			$config['allowed_types'] = '*';
+			$config['file_name'] = $file_name;
+			
+			//Load upload library and initialize configuration
+			$this->load->library('upload',$config);
+			$this->upload->initialize($config);
+			
+			if($this->upload->do_upload('manage_document')){
+				$uploadData = $this->upload->data();
+				$picture = $uploadData['file_name'];
+			}else{
+				$picture = '';
+			}
+		}else{
+			$picture = '';
+		}
+		
+		$data = array(
+			'user_type'=>$_POST['select_user_type'],
+			'document_name'=>$picture
+		);
+		
+		$this->db->insert('manage_document',$data);
+		$this->session->set_tempdata('edit_msg','Your document is added successfully.',5);
+		redirect('admin/admin_manage_document');
+	}
+	public function edit_manage_document()
+	{		
+		$data['title'] ="Manage Documents";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$id = $this->uri->segment(3);
+			$result1 = $this->Admin_Model->get_select_documents($id);
+			$data1['get_select_document_list'] = $result1;
+			
+			$this->load->view('admin/include/header',$data);
+			$this->load->view('admin/edit_manages_document',$data1);
+			$this->load->view('admin/include/footer');
+		}else{
+			redirect('admin');
+		}
+	}	
+	public function edit_select_documents()
+	{
+		$file_name = time().$_FILES['edit_manage_document']['name'];
+		if(!empty($_FILES['edit_manage_document']['name']))
+		{
+			$config['upload_path'] = 'assets/admin/manage_document/';
+			$config['allowed_types'] = '*';
+			$config['file_name'] = $file_name;
+			
+			//Load upload library and initialize configuration
+			$this->load->library('upload',$config);
+			$this->upload->initialize($config);
+			
+			if($this->upload->do_upload('edit_manage_document')){
+				$uploadData = $this->upload->data();
+				$picture = $uploadData['file_name'];
+			}else{
+				$picture = '';
+			}
+		}else{
+			$picture = $_POST['old_file_name'];
+		}
+		
+		unlink('assets/admin/manage_document/'.$_POST['old_file_name']);
+		$data = array(
+			'edit_select_user_type' => $_POST['edit_select_user_type'],
+			'file_name' => $picture,
+			'user_id' => $_POST['user_id'],
+		);
+		$result = $this->Admin_Model->update_manage_documents($data);
+		$this->session->set_tempdata('edit_msg','Your documents are updated successfully.',5);
+		redirect('admin/admin_manage_document');
+	}	
+	public function delete_manage_document()
+	{
+		$id = $this->uri->segment(3);
+		$result1 = $this->Admin_Model->delete_select_documents($id);
+		$this->session->set_tempdata('edit_msg','Your documents are deleted successfully.',5);
+		redirect('admin/admin_manage_document');
+	}	
+	public function insert_quote_data()
+	{
+		$data = array(
+			'user_id' => $_POST['user_id'],
+			'bill_to_name' => $_POST['bill_to_name'],
+			'bill_to_address' => $_POST['bill_to_address'],
+			'bill_to_email' => $_POST['bill_to_email'],
+			'bill_to_phone' => $_POST['bill_to_phone'],
+			'ship_to_name' => $_POST['ship_to_name'],
+			'ship_to_address' => $_POST['ship_to_address'],
+			'ship_to_email' => $_POST['ship_to_email'],
+			'ship_to_phone' => $_POST['ship_to_phone'],
+			'product_img_src' => $_POST['product_img_src'],
+			'product_img_name' => $_POST['product_img_name'],
+			'inventory_val' => $_POST['inventory_val'],
+			'product_description_val' => $_POST['product_description_val'],
+			'room_data' => $_POST['room_arry'],
+			'cart_product_weight' => $_POST['cart_product_weight'],
+			'all_cart_total' => $_POST['all_cart_total'],
+			'job_name' => $_POST['job_name'],
+			'order_comment' => $_POST['order_comment'],
+			'affiliate_id' => $_POST['affiliate_id'],
+			'quote_name' => $_POST['quote_name'],
+			'quote_id' => $_POST['quote_id']
+		);
+		$this->session->set_userdata('quote_data_id', $_POST['quote_id']);
+		$this->session->set_userdata('quote_data',$data);
+		redirect('admin/insert_new_order');
+		/*$this->session->set_userdata('cart_data', $data);
+		redirect('admin/cart_checkout_product');*/
+	}	
+	public function dashboard2()
+	{
+	    if (isset($this->session->userdata['logged_in'])) 
+		{
+			$selectData['fields'] ='count(*) as count';
+			$selectData['table'] ='user_register';
+			$selectData['where'] = array('status' => 'not_approval','user_type !=' => 'admin');
+			$selectData['format'] = 'row';
+			$nonApproved = $this->Common_Model->Select($selectData);
+			$data['nonApproved'] = $nonApproved['count'];     // Non Approved User
+
+			$selectData['where'] = array('status' => 'approval','user_type !=' => 'admin');
+			$approvedUser = $this->Common_Model->Select($selectData);
+			$data['approvedUser'] = $approvedUser['count'];     // Approved User
+
+			$sellData['fields'] = array('FORMAT(sum(order_amount),2) as total');
+			$sellData['table'] = array('my_orders');
+			$sellData['format'] = 'row';
+			$totalSell = $this->Common_Model->Select($sellData);
+			$data['totalSell'] = $totalSell['total']; // Total Sell
+
+			$sellData['where'] = array("DATE(created_at)" => date('Y-m-d'));
+			$todaySell = $this->Common_Model->Select($sellData);
+ 			$data['todaySell'] = $todaySell['total']; // Today Sell
+
+
+ 			$sellData['where'] = "created_at >= curdate() - INTERVAL DAYOFWEEK(curdate())+6 DAY AND created_at < curdate() - INTERVAL DAYOFWEEK(curdate())-1 DAY";
+			$weeklySell = $this->Common_Model->Select($sellData);
+   			$data['weeklySell'] = $weeklySell['total']; // Last Week Sell
+
+ 			$sellData['where'] = "YEAR(created_at) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) AND MONTH(created_at) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH)";
+			$monthlySell = $this->Common_Model->Select($sellData);
+			$data['monthlySell'] = $monthlySell['total']; // Last Month Sell
+
+			$sellData['where'] = "QUARTER(created_at) = QUARTER(curdate() - INTERVAL 1 quarter)";
+			$quarterlySell = $this->Common_Model->Select($sellData);
+			$data['quarterlySell'] = $quarterlySell['total']; // Last Quarterly Sell
+   			// print_r($data);die;
+ 			$orderData['table'] = "my_orders as o"; 
+ 			$orderData['order_by'] = "o.id"; 
+ 			$orderData['order_type'] = "DESC"; 
+ 			$orderData['limit'] = "5"; 
+ 			$orderData['join'] = array('user_register as u' => 'o.user_id = u.id');
+ 			$orderData['fields'] = "o.id,o.affiliate_id,CONCAT_WS(' ',u.first_name,u.last_name) as name,u.user_type,u.email,o.created_at,o.cart_product_weight,o.order_amount,o.status,o.transaction_pro_id";
+			$data['lastFiveOrder'] = $this->Common_Model->Select($orderData); // Last Five Order
+
+	 		$data['user_data'] = $result;
+			$this->load->view('admin/include/header');
+			$this->load->view('admin/dashboard2',$data);
+ 			$this->load->view('admin/include/footer');
+		}else{ 
+			 redirect('admin');
+		}	
+	}
+	function changeOrderStatus(){
+		$status = $this->input->post('status');
+		$val = explode('_',$status);
+		$data['val'] = array('status' => $val[0]);
+		$data['cond'] = array('id' => $val[1]);
+		$data['table'] = "my_orders";
+		$result = $this->Common_Model->update($data);
+		$orderdata['table'] = "my_orders";
+		$orderdata['where'] = array("id" => $val[1]);
+		$orderDetails = $this->Common_Model->Select($orderdata);
+		$get_user_id=$orderDetails[0]['user_id'];
+		$userData['table'] = "user_register";
+		$userData['where'] = array("id" => $get_user_id);
+		$userDetails = $this->Common_Model->Select($userData);
+		$get_user_email=$userDetails[0]['email'];
+		$to_email = $get_user_email;
+	    $user_sub = "Change Order Status.";
+		$admin_msg = 'Your Order Status is '.$val[0];
+	    $email_data = array(
+    		'USER_DISPLAY_NAME' => $userDetails[0]['first_name'],
+    		'BODY_MESSAGE' => $admin_msg,
+    	);
+        $email_header = array(
+            'to_email'  => $to_email,
+            'subject'   => $user_sub
+        );
+		$this->load->library('send_email');
+	    $result_email = $this->send_email->process_email($email_data, $email_header);
+	    if(!empty($result_email)){
+	    	echo true;
+	    }
+		exit;
+	}
+	function changeUserStatus(){
+		$status = $this->input->post('status');
+		$val = explode('-',$status);
+		$status = $val[0];
+		$id = $val[1];
+		if($status == "approval")
+		{
+			$selectData['fields'] ='*';
+			$selectData['table'] ='user_register';
+			$selectData['where'] = array('id' => $id);
+			$selectData['format'] = 'row';
+			$userDetail = $this->Common_Model->Select($selectData);
+			 
+			$this->load->model('Quickbook_Model');
+			$this->createToken();
+			$this->Quickbook_Model->customerCreate($userDetail);
+		}
+
+		$data['val'] = array('status' => $val[0]);
+		$data['cond'] = array('id' => $val[1]);
+		$data['table'] = "user_register";
+		$result = $this->Common_Model->update($data);
+		echo $result;exit;
+	}
+	function userFilterListing()
+	{
+		$userType = $this->input->post('userType');
+		$data['table'] = "user_register";
+		$data['where'] = array("user_type" => $userType);
+		$userDetails = $this->Common_Model->Select($data);
+ 		$result = ' 
+		<div class="table-responsive">
+				<table id="data-listing" class="table table-striped table-bordered" cellspacing="0" width="100%">
+					<thead>
+						<tr> 
+							<th>ID</th>
+							<th>User Type</th>
+							<th>User Name</th>
+							<th>Name</th>
+							<th>Email</th>
+							<th>Status</th>
+							<th>Created On</th>
+							<th>Action</th>
+							
+						</tr>';
+						
+						foreach ($userDetails  as  $value) {
+							$not_approval = '';
+								$approval = '';
+							if($value['status'] == "not_approval"){
+								$not_approval ='selected="selected"';
+							}
+							if ($value['status'] == "approval"){
+								$approval ='selected="selected"';
+							} 
+							$result .='<tr> 
+							<td>'.$value['id'].'</td>
+							<td>'.ucwords($value['user_type']).'</td>
+							<td>'.ucwords($value['username']).'</td>
+							<td>'.ucwords($value['first_name']   .' '. $value['first_name']).'</td>
+							<td>'.$value['email'].'</td>
+							<td>
+							<select id="new_status" name = "new_order_status" class="btn btn-info">
+								<option value="not_approval-'.$value['id'].'"'.$not_approval.'">Un-Approved</option>
+								<option value="approval-'.$value['id'].'"'.$approval.'">Approved</option>
+							</select> 
+							</td>
+							<td>'.formatted_date($value['create_at_date']).'</td>
+							<td><a href ="'.base_url().'admin/edit_user_name/'.$value['id'].'">Edit</a> ||<a href ="'.base_url().'admin/delete_user_name/'.$value['id'].'">Delete</a> ||<a href ="'.base_url().'admin/view_full_user_data/'.$value['id'].'">View</a> ||</td>
+							
+						</tr>';
+
+						}
+		$result .='</thead>
+				</table>
+
+			</div>
+		</div>';
+		echo $result;
+	}
+	function orderFilterListing()
+	{
+		$userType = $this->input->post('userType');
+		$orderData['table'] = "my_orders as o"; 
+ 			$orderData['order_by'] = "o.id"; 
+ 			$orderData['order_type'] = "DESC"; 
+ 			if($userType != ''){
+ 	 			$orderData['where'] = array("u.user_type" => $userType); 
+ 			}
+ 			$orderData['join'] = array('user_register as u' => 'o.user_id = u.id');
+ 			$orderData['fields'] = "o.id,CONCAT_WS(' ',u.first_name,u.last_name) as name,u.user_type,u.email,o.created_at,o.cart_product_weight,o.order_amount,o.status,o.transaction_pro_id,o.mfg_comm,o.rep_comm";
+  			 $userDetails = $this->Common_Model->Select($orderData);    
+  		$result = ' 
+		<div class="table-responsive">
+		<table id="data-listing" class="table table-striped table-bordered" cellspacing="0" width="100%">
+		  <tr>
+		    <th>Order ID</th>
+		    <th>Customer Name</th> 
+		    <th>Customer Type</th>
+		    <th>Customer Email</th>
+		    <th>Order Weight</th>
+		    <th>Order Amount</th>
+		    <th>Manufacturer Commission</th>
+		    <th>Representative Commission</th>
+		    <th>Order Status</th>
+		    <th>Transaction ID</th>
+		    <th>Order Date</th>
+		    <th>Action</th>
+		  </tr>';
+						
+						foreach ($userDetails  as  $value) {
+							$processing = '';
+							$paid = '';
+							$pending = '';
+							$completed = '';
+							$cancelled = '';
+							if($value['status'] == "PROCESSING"){
+								$processing ='selected="selected"';
+							}
+							if ($value['status'] == "PAID"){
+								$paid ='selected="selected"';
+							} 
+							if ($value['status'] == "PENDING"){
+								$pending ='selected="selected"';
+							} 
+							if ($value['status'] == "CANCELLED"){
+								$cancelled ='selected="selected"';
+							} 
+							if ($value['status'] == "COMPLETED"){
+								$completed ='selected="selected"';
+							} 
+						  	$replaceString = array('"',']','[');
+							$result .='<tr> 
+							<td>'.$value['id'].'</td>
+							<td>'.ucwords($value['name']).'</td>
+							<td>'.ucwords($value['user_type']).'</td>
+							<td>'.$value['email'].'</td>
+							<td>'. str_replace('LBL',"lbs",str_replace($replaceString,'', $value['cart_product_weight'])).'</td>
+ 							<td>'."$".$value['order_amount'].'</td>
+ 							<td>'."$".$value['mfg_comm'].'</td>
+ 							<td>'."$".$value['rep_comm'].'</td>
+							<td>
+							<select id="status" name = "order_status" class="btn btn-info">
+								<option value="PROCESSING_'.$value['id'].'"'.$processing.'">PROCESSING</option>
+								<option value="PAID_'.$value['id'].'"'.$paid.'">PAID</option>
+								<option value="PENDING_'.$value['id'].'"'.$pending.'">PENDING</option>
+								<option value="CANCELLED_'.$value['id'].'"'.$cancelled.'">CANCELLED</option>
+								<option value="COMPLETED_'.$value['id'].'"'.$completed.'">COMPLETED</option>
+							</select> 
+							</td>
+ 							<td>'.$value['transaction_pro_id'].'</td>
+							<td>'.formatted_date($value['created_at']).'</td>
+							<td><a href ="'.base_url().'admin/main_admin_view_full_order_details//'.$value['id'].'">View</a> ||<a href ="'.base_url().'admin/admin_order_print/'.$value['id'].'">Pick List</a> ||<a href ="'.base_url().'admin/admin_order_print/'.$value['id'].'">Print</a> ||<a href ="'.base_url().'admin/order_delete/'.$value['id'].'" onclick ="return confirm("Are you sure you want to delete this order record?")">Delete</a> </td>
+							
+						</tr>';
+
+						}
+		$result .='</thead>
+				</table>
+
+			</div>
+		</div>';
+		echo $result;
+	}
+	public function add_affiliate()
+	{
+  		$headerData['title'] = "Add Affiliate";
+		$this->load->view('admin/teamcabinets/include/header.php',$headerData);
+		$this->load->view('admin/teamcabinets/include/sidebar.php');
+		$this->load->view('admin/teamcabinets/add_affiliate.php');
+		$this->load->view('admin/teamcabinets/include/footer.php');
+	}
+	public function sendEmail()
+	{
+		$user_sub = "Your order placed successfully.";
+					 		  
+					$user_msg = 'Team Cabinets Dev Server';  			
+
+					$email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords("test"),
+		            'BODY_MESSAGE' => $user_msg,
+		            );
+			        $email_header = array(
+			            'to_email'  => "surjeet1@yopmail.com",
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);
+		    		print_r($result);die;
+	}
+	public function ajax_add_affiliate()
+	{
+
+		if($this->form_validation->set_rules('username', 'Username', 'required|is_unique[user_register.username]')){
+			$this->form_validation->set_message('is_unique', 'This %s is already taken. Please try another.');
+		}            
+		$this->form_validation->set_rules('firstname', 'First Name', 'required');
+		$this->form_validation->set_rules('lastname', 'Last Name', 'required');
+		$this->form_validation->set_rules('usertype', 'User Type', 'required');
+		$this->form_validation->set_rules('useremail', 'Email', 'required|valid_email|is_unique[user_register.email]');
+                   
+        if ($this->form_validation->run() == false) {
+            foreach ($_POST as $key => $val) {
+                $errors[$key] = strip_tags(form_error($key));
+            }
+
+            
+            $response = ['status' => false, 'errors' => $errors];
+
+            echo json_encode($response);
+            exit;
+        }
+         else
+        {
+    		date_default_timezone_set("America/New_York");
+			$now = date('Y-m-d H:i:s');
+			$usertype = $this->input->post('usertype');
+			$result = $this->Admin_Model->get_type_wise_point_factor($usertype);
+
+			//$my_passwords = $this->randomPassword(10,1,"lower_case,upper_case,numbers,special_symbols");
+			$this->load->helper('string');
+  			$random_password = random_string('alnum',8);
+  			$special_char =random_char(2);
+  			$my_passwords = $random_password.''.$special_char;
+
+  			$username = $_POST['username'];
+			$firstname = $_POST['firstname'];
+			$lastname = $_POST['lastname'];
+			$useremail = $_POST['useremail'];
+			$loged_in_data = $this->session->userdata['logged_in'];
+			$user_id =$loged_in_data['userid'];
+			
+        	$data = array(
+				'user_type'=>$usertype,
+				'username'=> $this->input->post('username'),
+				'first_name'=>$this->input->post('firstname'),
+				'last_name'=>$this->input->post('lastname'),
+				'email'=>$this->input->post('useremail'),
+				'password'=>md5($my_passwords),
+				'point_factor' => $result['0']->point_factor_percentage,
+				'status'=>'not_approval',
+				'create_at_date'=>$now,
+				'parent_id'=>$user_id	
+			);
+        	//echo "<pre>";print_r($data);die;
+        	$this->db->insert('user_register',$data);
+			$last_id = $this->db->insert_id();
+
+			$data2 = array('user_id'=>$last_id);
+			$res= $this->db->insert('manage_commissions',$data2);
+			$data3 = array(
+				'user_id'=>$last_id,
+				'user_name'=>$username,
+				'pwd'=>md5($my_passwords),
+				'role'=>$usertype	
+			);
+			$this->db->insert('admin_login',$data3);
+			 $lastID = $this->db->insert_id();
+			
+		
+			if($lastID){
+				$to_email = $useremail;
+				$user_sub = "Thanks for Registration.";
+				 			
+				$user_msg .= 'Dear '.$username.' <br><br>';
+				$user_msg .= 'Thanks for registering with us. your account password is '.$my_passwords.' <br><br>';				
+				$user_msg .= 'Team,<br>';	
+				$user_msg .= 'Team Cabinets';  			
+				
+				$email_data = array(
+	            'USER_DISPLAY_NAME' => ucwords($username),
+	            'BODY_MESSAGE' => $user_msg,
+	            );
+		        $email_header = array(
+		            'to_email'  => $to_email,
+		            'subject'   => $user_sub
+		        );
+				$this->load->library('send_email');
+	    		$result = $this->send_email->process_email($email_data, $email_header);
+	    		$to_email = ADMIN_EMAIL;
+	    		$user_sub = "New Registration.";
+				$admin_msg .= 'Hello Admin<br><br>';			
+				$admin_msg .= 'New user registered with Team Cabinets. Please check in the portal.';
+
+				 
+				 $email_data = array(
+	            'USER_DISPLAY_NAME' => ucwords($username),
+	            'BODY_MESSAGE' => $admin_msg,
+	            );
+	 
+
+		        $email_header = array(
+		            'to_email'  => $to_email,
+		            'subject'   => $user_sub
+		        );
+				$this->load->library('send_email');
+	    		$result = $this->send_email->process_email($email_data, $email_header);
+	    		$response ='success';
+
+            echo json_encode($response);
+            exit; 
+         	}
+         	
+		}
+	}
+
+	/*public function randomPassword($length,$count, $characters)
+	{   
+	    $symbols = array();
+	    $passwords = array();
+	    $used_symbols = '';
+	    $pass = '';
+	 
+	// an array of different character types    
+	    $symbols["lower_case"] = 'abcdefghijklmnopqrstuvwxyz';
+	    $symbols["upper_case"] = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+	    $symbols["numbers"] = '1234567890';
+	    $symbols["special_symbols"] = '!?~@#-_+<>[]{}';
+	 
+	    $characters = split(",",$characters); // get characters types to be used for the passsword
+	    foreach ($characters as $key=>$value) {
+	        $used_symbols .= $symbols[$value]; // build a string with all characters
+	    }
+	    $symbols_length = strlen($used_symbols) - 1; //strlen starts from 0 so to get number of characters deduct 1
+	     
+	    for ($p = 0; $p < $count; $p++) {
+	        $pass = '';
+	        for ($i = 0; $i < $length; $i++) {
+	            $n = rand(0, $symbols_length); // get a random character from the string with all characters
+	            $pass .= $used_symbols[$n]; // add the character to the password string
+	        }
+	        $passwords[] = $pass;
+	    }
+	     
+	    return $passwords; // return the generated password
+	}*/
+
+	public function createToken()
+	{	
+ 		$this->load->model('Accesstoken_Model');
+ 		$this->Accesstoken_Model->getupdateAccessToken();	 
+ 	}
+	public function quickbook()
+	{
+			include APPPATH . 'third_party/QBOConceptsTutorial-PHP-master/callback.php';  
+	}
+
+	public function change_password()
+	{
+  		$headerData['title'] = "Change Password";
+		$this->load->view('admin/teamcabinets/include/header.php',$headerData);
+		$this->load->view('admin/teamcabinets/include/sidebar.php');
+		$this->load->view('admin/teamcabinets/change_password.php');
+		$this->load->view('admin/teamcabinets/include/footer.php');
+	}
+
+	public function password_check($pass)
+	{
+		 if (preg_match('#[0-9]#', $pass)  && preg_match('/[A-Z]/', $pass) && preg_match('/[!@#$%^&*()\-_=+{};:,<.>§~]/', $pass)) {
+					     return TRUE;
+					   }
+					     $this->form_validation->set_message('password_check', 'Password must contain 1 capital letter, 1 special character and 1 numeric letter');
+					   return FALSE; 
+	}
+
+	public function ajax_change_password()
+	{
+		$user_id = $_SESSION['logged_in']['userid'];
+
+ 		$this->form_validation->set_rules('new_password', 'Password', 'required|min_length[6]|callback_password_check');
+		$this->form_validation->set_rules('confirm_new_password', 'Confirm Password', 'required|matches[new_password]');
+
+		if ($this->form_validation->run() == false) {
+            foreach ($_POST as $key => $val) {
+                $errors[$key] = strip_tags(form_error($key));
+            }
+
+            
+            $response = ['status' => false, 'errors' => $errors];
+
+            echo json_encode($response);
+            exit;
+        } else {
+
+        	$new_password = md5($this->input->post('new_password'));
+        	$confirm_new_password = $this->input->post('confirm_new_password');
+
+        	$data['val'] = array('password' => $new_password);
+			$data['cond'] = array('id' => $user_id);
+			$data['table'] = "user_register";
+			$result = $this->Common_Model->update($data);
+			if($result == 1){
+				$response = "success";
+			} else {
+				$response = "failed";
+			}
+			echo json_encode($response);
+        }
+
+	}
+	public function taxcal($city)
+	{
+		$this->load->model('Quickbook_Model');
+		$this->createToken();
+		return $this->Quickbook_Model->tax($city);
+	}
+
+	public function change_logo()
+	{
+
+			$user_id = $_SESSION['logged_in']['userid'];
+
+			$user_data = $this->Admin_Model->edit_select_user($user_id);
+
+			$data['user_data'] = $user_data;
+
+  		$headerData['title'] = "Change Logo";
+		$this->load->view('admin/teamcabinets/include/header.php',$headerData);
+		$this->load->view('admin/teamcabinets/include/sidebar.php');
+		$this->load->view('admin/teamcabinets/change_logo.php',$data);
+		$this->load->view('admin/teamcabinets/include/footer.php');
+	}
+
+	public function ajax_change_logo(){
+
+		$user_id = $_SESSION['logged_in']['userid'];
+
+                                    $picture = 'no_image.jpg';
+                                    $updated_image = 'no_image.jpg';
+                                    if(!empty($_FILES['user_logo']['name'])){
+                                        $config['upload_path'] = 'assets/user_img/';
+                                        $config['allowed_types'] = 'jpg|jpeg|png|gif';
+                                        $config['file_name'] = $_FILES['user_logo']['name'];
+                                        
+                                        //Load upload library and initialize configuration
+                                        $this->load->library('upload',$config);
+                                        $this->upload->initialize($config);
+                                        
+                                        if($this->upload->do_upload('user_logo'))
+                                        {
+                                            $uploadData = $this->upload->data();
+                                            $picture = $uploadData['file_name'];
+
+                                            if($picture)
+                                            {
+                                                $updated_image = $picture;
+                                            }
+                                        }
+                                    }
+                                        $data_image =  $updated_image;
+                                               
+										if($updated_image =="no_image.jpg"){
+											unset($data_image);
+										}
+
+										$data['val'] = array('image' => $data_image);
+										$data['cond'] = array('id' => $user_id);
+										$data['table'] = "user_register";
+										$result = $this->Common_Model->update($data);
+										if($result == 1){
+											$response = "success";
+										} else {
+											$response = "failed";
+										}
+										echo json_encode($response);
+  
+	}
+	/* Code start by RS for term and conditions (13-05-20)   */
+	public function terms_and_conditions(){
+		$this->db->select('option_value');
+		$this->db->from('site_config');
+		$this->db->where('option_key','terms_and_conditions');
+		$data['term_data'] = $this->db->get()->row()->option_value;
+
+		$this->load->view('admin/include/header');
+		$this->load->view('ckeditor/ckeditor',$data);
+ 		$this->load->view('admin/include/footer');
+	}
+
+	public function update_terms_and_conditions(){
+
+
+		$val = $this->input->post('term_data');
+		if(!empty($val)){	
+		$data['val'] = array('option_value' => $val);
+		$data['cond'] = array('option_key' => 'terms_and_conditions');
+		$data['table'] = "site_config";
+		$result = $this->Common_Model->update($data);
+		if($result == 1){
+			$this->session->set_tempdata('err_msg','Data successfully saved',5);
+		} else {
+			$this->session->set_tempdata('err_msg','Data not saved successfully',5);
+		}
+		redirect('admin/terms_and_conditions');
+		} else{
+			$this->session->set_tempdata('err_msg_emp','The textarea field is required.',5);
+			redirect('admin/terms_and_conditions');			
+		}
+	}
+	/* Code end by RS for term and conditions (13-05-20)   */
+	public function user_query(){
+
+		$subject = $this->input->post('subject');
+		$inputMessage = $this->input->post('message');
+		$email = $_SESSION['logged_in']['email'];
+		$this->db->select('username');
+		$this->db->from('user_register');
+		$this->db->where('email',$email);
+		$username = $this->db->get()->row()->username;
+
+		if(!empty($email)){
+			$to_email = ADMIN_EMAIL;
+		    $user_sub = $subject;
+    		$admin_msg = 'Hello Admin,<br><br>';
+    		$admin_msg .= 'New query submitted by user. Please find below the details.<br><br>';
+    		$admin_msg .= '<b>Username</b>: '.$username.'<br>';
+    		$admin_msg .= '<b>Email</b>: '.$email.'<br>';
+    		$admin_msg .= '<b>Subject</b>: '.$subject.'<br>';
+    		$admin_msg .= '<b>Message</b>: '.$inputMessage.'<br><br>';
+			$admin_msg .= 'Regards,<br>';
+			$admin_msg .= 'Team Cabinets<br>';
+			$email_data = array(
+	            'USER_DISPLAY_NAME' => '',
+	            'BODY_MESSAGE' => $admin_msg,
+	        );
+	        $email_header = array(
+	            'to_email'  => $to_email,
+	            // 'subject'   => $user_sub
+	            'subject'   => "New Order Query Submitted By User"
+	        );
+			$this->load->library('send_email');
+    		$result_email = $this->send_email->process_email($email_data, $email_header);
+    		if(!empty($result_email)){
+    			$response = ['status' => true];
+                echo json_encode($response);
+				exit();
+    		}else{
+    			$response = ['status' => false];
+                echo json_encode($response);
+				exit();
+    		}
+		}
+
+	}
+
+	public function loop_pro(){
+		$dateTime = new \DateTime('NOW');
+
+		$this->db->select("*");
+		$this->db->from("cabinets_product");
+		$this->db->where('cabinets_name !=',25);
+		
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			$result = $query->result();
+		} else {
+			return false;
+		}
+		foreach ($result as $res){
+			$lastID = $res->id;
+			$data = array(
+			'label' => $res->label."_".$res->sku,
+			'sku' => $res->sku,
+			'cost' => $res->cost,
+			'description' => ($res->description !="") ? $res->description : "This is test description",
+			'manufacture_date' => ($res->manufacture_date !="") ? $res->manufacture_date :$dateTime,
+			'quantity' => ($res->quantity > 0) ? $res->quantity : '10'
+			);
+		
+		$this->load->model('Quickbook_Model');
+ 		$this->createToken();
+		$this->Quickbook_Model->inventory_create_all_data_shift($lastID, $data);
+		}
+
+		echo "done";
+		
+	}
+
+	/* start changes by rs (01-07-2020)*/
+
+    public function import_product()
+	{
+	  if (isset($this->session->userdata['logged_in'])) 
+	  {
+		$headerData['title'] = "Import Cabinets CSV";
+		
+	    if(isset($_POST["upload"]))
+	    { 
+	      $file = $_FILES['file']['tmp_name'];
+	      $ext = pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
+
+	     // echo $ext;
+	      $data = array();
+	      $mimes = array('csv');
+		  if(in_array($ext,$mimes)){
+		      $handle = fopen($file, "r");
+		      $c = 1;//
+			      while(($filesop = fgetcsv($handle)) !== false)
+			      {
+			      	if($c>1 && $filesop[0] != "Door Colors")
+					{
+ 			        $data[] = array(
+			                      'name' => isset($filesop[0]) ? $filesop[0] : " " ,
+			                      'label' => isset($filesop[1]) ? $filesop[1] : " " ,
+			                      'sku' => isset($filesop[2]) ? $filesop[2] : " " ,
+			                      'cabinet_color' => isset($filesop[3]) ? $filesop[3] : " " ,
+			                      'weight' => isset($filesop[4]) ? $filesop[4] : " " ,
+			                      'cost' => isset($filesop[5]) ? $filesop[5] : " " ,
+			                      'description' => isset($filesop[6]) ? $filesop[6] : " " ,
+			                      'manufacture_date' => isset($filesop[7]) ? $filesop[7] : " " ,
+			                      'image' => isset($filesop[8]) ? $filesop[8] : "" ,
+			                      'quantity' => isset($filesop[9]) ? $filesop[9] : " " 
+			                    );  
+			        }
+			        $c = $c + 1;
+			    }
+ 				$finalArr = array_chunk($data,40);
+
+ 				foreach($finalArr as $key => $val)
+ 				{
+				 foreach($val as $k1 => $v2)
+				 {
+ 					$this->db->select('id');
+				    $this->db->from('cabinets_name');
+				    $this->db->where('cabinets_name',$v2['name']);
+				    $result =  $this->db->get()->row();
+				    $id = $result->id;
+				    unset($v2['name']);
+					if($id)
+					{
+				      $v2['cabinets_name'] = $id;
+			          $response = $this->Import_model->saverecords($v2);
+			          $lastID = $response['lastID'];
+			          if($response['update'] == "update")
+			          	{
+			          		sleep(2);
+			          		$this->load->model('Quickbook_Model');
+			          		$this->createToken();
+			          		$this->Quickbook_Model->inventory_update_all_data_shift($lastID, $v2);
+			          	}
+      	  			  else
+      	  			  	{
+      	  			  		sleep(2);
+						 	$this->load->model('Quickbook_Model');
+					 		$this->createToken();
+							$this->Quickbook_Model->inventory_create($lastID, $v2);
+		                }
+			        }
+				 }
+ 				}
+
+	      		$this->session->set_tempdata('import_data','Cabinets CSV has been uploaded successfully !',5);
+			   	redirect('admin/import_product');
+		      } else {
+		       $this->session->set_tempdata('import_data_error','Please select a csv file !',5);
+			   redirect('admin/import_product');
+		      }  
+	    } else {
+	    	$this->load->view('admin/include/header.php');
+			$this->load->view('admin/user_import.php',$headerData);
+			$this->load->view('admin/include/footer.php');
+		}
+	 } else {
+	 	redirect('admin');
+	 }
+	}
+
+   public function export_product(){ 
+
+   // file name 
+	   $filename = 'Cabinets_details'.date('Ymd').'.csv'; 
+	   header("Content-Description: File Transfer"); 
+	   header("Content-Disposition: attachment; filename=$filename"); 
+	   header("Content-Type: application/csv; ");
+	 
+	   // get data 
+	   $usersData = $this->Import_model->getUserDetails();
+	   // file creation 
+	   ob_clean();
+	   $file = fopen('php://output', 'w');
+	   $header = array("Cabinets_name","Label","SKU","Cabinet_color","Weight","Cost","Description","Manufacture_date","Image","Quantity"); 
+	   fputcsv($file, $header);
+	   foreach ($usersData as $key=>$line){ 
+	     fputcsv($file,$line); 
+	   }
+	   fclose($file); 
+	   exit; 
+    }
+
+	public function sampleCSV(){ 
+
+   // file name 
+   $filename = 'sample_csv_format.csv'; 
+   header("Content-Description: File Transfer"); 
+   header("Content-Disposition: attachment; filename=$filename"); 
+   header("Content-Type: application/csv; ");
+   
+   // file creation 
+   ob_clean();
+   $file = fopen('php://output', 'w');
+   $header = array("Cabinets_name","Label","SKU","Cabinet_color","Weight","Cost","Description","Manufacture_date","Image","Quantity"); 
+   fputcsv($file, $header);
+   fclose($file); 
+   exit; 
+  }
+
+  	public function contactUS(){ 
+  		$this->form_validation->set_rules('user_name', 'Username', 'required');
+  		$this->form_validation->set_rules('user_email', 'Email', 'required|valid_email');
+  		$this->form_validation->set_rules('user_query', 'Query', 'required');
+  		$this->form_validation->set_rules('math_captcha', 'Math CAPTCHA', 'required|callback_check_math_captcha');
+
+  		if ($this->form_validation->run() == false) {
+                foreach ($_POST as $key => $val) {
+                    $errors[$key] = strip_tags(form_error($key));
+                }
+                $this->load->library('mathcaptcha');
+				$config =array(
+				'question_format' => 'numeric',
+				'operation' => 'addition',
+				'answer_format' => 'numeric'
+					);
+				$this->mathcaptcha->init($config);
+		        $data_ques = $this->mathcaptcha->get_question();
+		     
+                $response = ['status' => false, 'errors' => $errors, 'math_captcha_question'=>$data_ques];
+
+                echo json_encode($response);
+                exit;
+            } else {
+
+            	$user_name = $this->input->post('user_name');
+            	$user_email = $this->input->post('user_email');
+            	$user_query = $this->input->post('user_query');
+
+            	$data = array(
+            					'user_name' =>$user_name,
+            					'user_email' =>$user_email,
+            					'user_query' =>$user_query
+            				);
+
+            	$result = $this->Admin_Model->insert_user_query_data($data);
+
+
+            	if($result == 1){
+
+            		$to_email = ADMIN_EMAIL;
+ 		    		$user_sub = "Team Cabinets - Contact Us Form Submission.";
+					$admin_msg .= 'Hello Admin,<br><br>';
+					$admin_msg .= "New contact us form has been submitted. Please find below the details:<br><br>";			
+					$admin_msg .= "<b>Name</b>: " . $user_name."<br>";
+					$admin_msg .= "<b>Email</b>: " . $user_email."<br>";
+					$admin_msg .= "<b>Query</b>: " . $user_query."<br><br>";
+					$admin_msg .= "Regards,<br>";
+					$admin_msg .= "Team Cabinets";
+					 
+					 $email_data = array(
+		            'USER_DISPLAY_NAME' => ucwords($user_name),
+		            'BODY_MESSAGE' => $admin_msg,
+		            );
+		 
+
+			        $email_header = array(
+			            'to_email'  => $to_email,
+			            'subject'   => $user_sub
+			        );
+					$this->load->library('send_email');
+		    		$result = $this->send_email->process_email($email_data, $email_header);	
+
+            	}
+            	$response = 'success';
+            	echo json_encode($response);
+        		exit;
+            }
+    
+  }
+
+  	function check_math_captcha($str)
+	 {
+
+	 	$this->load->library('mathcaptcha');
+	 	//print_r($this->mathcaptcha->check_answer($str)); die;
+	     if ($this->mathcaptcha->check_answer($str))
+	     {
+	         return TRUE;
+	     }
+	     else
+	     {
+	         $this->form_validation->set_message('check_math_captcha', 'Your answers is incorrect, please try again.');
+	         return FALSE;
+	     }
+	 }
+
+  public function contact_us_queries(){
+
+  	$data['title'] ="Contact Us Queries";
+
+		if (isset($this->session->userdata['logged_in']))
+		{
+			$result = $this->Admin_Model->get_all_user_queries();
+			
+			$data['all_user_queries'] = $result;
+			$this->load->view('admin/include/header.php',$data);
+			$this->load->view('admin/contact_us_queries.php',$data);
+			$this->load->view('admin/include/footer.php');
+		}else{
+			redirect('admin');
+		}
+
+  }
+   public function accordian_search()
+  {
+  	$this->load->view('admin/teamcabinets/accordian_data.php'); 
+  }	
+
+  /* start changes by rs (01-07-2020)*/
+
+
+}

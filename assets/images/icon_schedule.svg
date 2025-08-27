@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 45">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3, .cls-4 {
+        fill: #fff;
+      }
+
+      .cls-1, .cls-3, .cls-5, .cls-6, .cls-4, .cls-7 {
+        stroke-miterlimit: 10;
+      }
+
+      .cls-1, .cls-3, .cls-6 {
+        stroke-width: .25px;
+      }
+
+      .cls-1, .cls-3, .cls-6, .cls-4, .cls-7 {
+        stroke: #e46725;
+      }
+
+      .cls-1, .cls-6 {
+        stroke-linecap: round;
+      }
+
+      .cls-5 {
+        stroke: #fff;
+      }
+
+      .cls-5, .cls-4, .cls-7 {
+        stroke-width: .1px;
+      }
+
+      .cls-5, .cls-8 {
+        fill: #e46725;
+      }
+
+      .cls-9 {
+        opacity: .82;
+      }
+
+      .cls-6, .cls-7 {
+        fill: none;
+      }
+    </style>
+  </defs>
+  <g>
+    <rect class="cls-3" x="4" y="2.89" width="40" height="40" rx="1.38" ry="1.38"/>
+    <g class="cls-9">
+      <path class="cls-7" d="m8.79,15.2h30.43v18.13c0,.61-.49,1.1-1.1,1.1H9.88c-.61,0-1.1-.49-1.1-1.1V15.2h0Z"/>
+      <path class="cls-8" d="m9.53,11.35h28.93c.46,0,.84.38.84.84v4.74H8.7v-4.74c0-.46.38-.84.84-.84Z"/>
+      <g>
+        <ellipse class="cls-2" cx="17.18" cy="14.02" rx="1.57" ry="1.61"/>
+        <ellipse class="cls-2" cx="30.82" cy="14.02" rx="1.57" ry="1.61"/>
+      </g>
+      <g>
+        <g>
+          <rect class="cls-7" x="11.19" y="19.99" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="15.05" y="19.99" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="18.91" y="19.99" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="22.78" y="19.99" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="26.64" y="19.99" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="30.5" y="19.99" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="34.36" y="19.99" width="2.45" height="2.3"/>
+        </g>
+        <g>
+          <rect class="cls-7" x="11.19" y="23.75" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="15.05" y="23.75" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="18.91" y="23.75" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="22.78" y="23.75" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="26.64" y="23.75" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="30.5" y="23.75" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="34.36" y="23.75" width="2.45" height="2.3"/>
+        </g>
+        <g>
+          <rect class="cls-7" x="11.19" y="27.2" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="15.05" y="27.2" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="18.91" y="27.2" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="22.78" y="27.2" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="26.64" y="27.2" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="30.5" y="27.2" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="34.36" y="27.2" width="2.45" height="2.3"/>
+        </g>
+        <g>
+          <rect class="cls-7" x="11.19" y="30.64" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="15.05" y="30.64" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="18.91" y="30.64" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="22.78" y="30.64" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="26.64" y="30.64" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="30.5" y="30.64" width="2.45" height="2.3"/>
+          <rect class="cls-7" x="34.36" y="30.64" width="2.45" height="2.3"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g>
+    <g>
+      <circle class="cls-4" cx="36.73" cy="32.02" r="4.02"/>
+      <path class="cls-5" d="m34.2,35.23l-.74.97c-.06.08-.04.2.03.26s.19.04.26-.03l.75-.98c.64.43,1.41.68,2.24.68s1.55-.24,2.18-.65l.8.95c.06.08.18.08.26.02.07-.06.08-.18.02-.26l-.78-.93c.94-.74,1.55-1.9,1.55-3.2,0-2.24-1.81-4.07-4.03-4.07s-4.03,1.83-4.03,4.07c0,1.28.58,2.42,1.5,3.16Zm-1.14-3.17c0-1.98,1.54-3.59,3.48-3.68v.36h.37v-.36c1.94.09,3.48,1.71,3.48,3.68h-.37v.37h.35c-.17,1.81-1.65,3.23-3.47,3.32v-.36h-.37v.36c-1.82-.09-3.29-1.51-3.47-3.32h.36v-.37h-.37Z"/>
+      <line class="cls-6" x1="38.46" y1="30.85" x2="36.67" y2="32.09"/>
+    </g>
+    <line class="cls-1" x1="36.74" y1="29.09" x2="36.74" y2="32.1"/>
+  </g>
+</svg>

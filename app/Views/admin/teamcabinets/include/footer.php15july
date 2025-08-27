@@ -1,0 +1,1056 @@
+
+
+<!-- jQuery 2.1.3 -->
+    <script src="<?php echo base_url(); ?>assets/new_design/plugins/jQuery/jQuery-2.1.3.min.js"></script>
+    <!-- jQuery UI 1.11.2 -->
+    <script src="https://code.jquery.com/ui/1.11.2/jquery-ui.min.js" type="text/javascript"></script>
+    <!-- Bootstrap 3.3.2 JS -->
+    <script src="<?php echo base_url(); ?>assets/new_design/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>    
+    <!-- AdminLTE App -->
+    <script src="<?php echo base_url(); ?>assets/new_design/dist/js/app.min.js" type="text/javascript"></script>
+	<!-- DATA TABES SCRIPT -->	
+	<script src="<?php echo base_url(); ?>assets/new_design/plugins/datatables/jquery.dataTables.js" type="text/javascript"></script>
+	<script src="<?php echo base_url(); ?>assets/new_design/plugins/datatables/dataTables.bootstrap.js" type="text/javascript"></script>
+	<script type="text/javascript">
+      $(function () {
+        $("#example1").dataTable();
+      });
+	  
+	  $(document).ready(function(){
+		 $(".custom_user_list_clas").click(function()
+		 {  
+			var user_id = $(this).attr("data-attr");
+			 $.ajax({
+				 type: "POST",
+				 url:  "<?php echo site_url(); ?>/admin/ajax_get_user_info", 
+				 data: {user_id:user_id}, 
+				 cache:false,
+				 success: 
+					  function(data){
+							if(data != "")
+							{
+								$(".custom_append_user_info_cls").html(data);
+							}	
+					  }
+			 });
+			 return false;
+		 });
+	 });
+	 $(document).ready(function()
+	 {
+		 $(".custom_product_img_cls1").click(function()
+		 {
+			var img_name = $(this).attr('data-attr');
+			var img_url = $(this).attr('src');
+			$('.custom_img_name_cls').html(img_name);
+			$('.cab_color').html(img_name);
+			$('.custom_img_url_cls').attr('src',img_url);
+			//console.log(img_name);
+			//$('.custom_img_url_cls').attr('color',img_name);
+			/*$(".custom_img_url_cls").data("color", img_name);
+console.log($(".custom_img_url_cls").data("color"));*/
+			
+			$('.product_img_src').val(img_url);
+			$('.product_img_name').val(img_name);
+		 });
+	 });
+	 $(document).ready(function()
+	 {
+		$( ".custom_cabinets_select_cls" ).dblclick(function() {
+			//alert($(this).attr("data-sku"));
+			// alert('testtttttttttttt');
+			var room_text = $('.active #roomlabel').val();
+			if (room_text == '')
+			{
+			 //-->alert('Room Label Is Required');	
+			$(".active .err_roomlabel").html("");	
+			 $(".err_roomlabel").html("");
+			 $(".active .err_roomlabel").append("<span style='color:red;font-size:12px;'>Required Field</span>");
+
+			}
+			else
+			{
+				$(".active .err_roomlabel").html("");
+				$(".err_roomlabel").html("");
+
+			var sku = $(this).attr("data-sku");
+			var weight = $(this).attr("data-weight");
+			var cost = $(this).attr("data-cost");
+				cost = cost.replace(/,/g, '');
+			var cost1 = $(this).attr("data-cost1");
+			var cabinets_id = $(this).attr("data-cabinet");
+
+			var cabinet_label = $(this).attr("data-label");
+ 			var cabinets_image = $(this).attr("data-image");
+			var cabinets_description = $(this).attr("data-description");
+			var cabinets_category = $(this).attr("data-cabinet-category");
+			var cabinet_id = $(this).attr("data-cabinetid");
+			var color = $('.custom_img_name_cls').html();
+			var new_color = color.split(' ').join('_');
+ 			//cabinet_label = cabinet_label.replace('\\','');
+ 			var point_data = $(this).attr("data-door-point");
+ 						    	console.log(cost);
+ 						    	console.log(point_data);
+
+
+			var colorFactor = '';
+			if(point_data){
+			 $.each(JSON.parse(point_data), function(index, value){
+			    if(index == new_color)
+			    {
+			    	colorFactor = value;
+			    	console.log(value);
+			    	console.log(new_color);
+			    	console.log(cost);
+			    	if(colorFactor){
+			    	cost_2 = cost.replace(/,/g, '') * colorFactor.replace(/,/g, '');
+			    	cost = cost_2.toFixed(2);
+			    	} else {
+			    	cost = cost	
+			    	}
+			    }
+			});
+			}
+
+			var room_counter = $('.active.custom_room_cls #roomlabel').attr("data-attr");
+			
+			/* Start code by rs for cabinet description */
+			var mod_color;
+			if(color == "Sonoma White"){
+				mod_color ="SMW";
+			} else {
+				var str = color;
+				var matches = str.match(/\b(\w)/g); 
+				 mod_color = matches.join('');
+			 }
+			 /* End by rs for cabinet description */
+ 			
+			// $('.active.custom_room_cls').append("<tr><td><label class='container_chk_lbl'><input type='checkbox' onchange='checkbox_val1(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val1"+room_counter+"[]' value='0'><span class='checkmark'></span></label></td><td><label class='container_chk_lbl_01'><input type='checkbox' onchange='checkbox_val2(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val2"+room_counter+"[]' value='0'><span class='checkmark'></span></label></td><td>"+sku+"</td><td>"+sku+"</td><td>"+weight+"</td><td>"+cost+"</td><td><a href='javascript:void(0);' data-cost='"+cost+"' class='custom_cart_remove_cls_"+sku+"' ><i class='fa fa-times'></i></a></td><td></td><input type='hidden' name='product_sku"+room_counter+"[]' value='"+sku+"'><input type='hidden' name='product_weight"+room_counter+"[]' value='"+weight+"'><input type='hidden' name='product_cost"+room_counter+"[]' class='select_product_cost' value='"+cost+"'><input type='hidden' name='product_count_cost"+room_counter+"[]' class='select_product_cost1' value='"+cost1+"'><input type='hidden' name='product_cabinets_id"+room_counter+"[]' value='"+cabinets_id+"'></tr>");
+
+
+
+			$('.active.custom_room_cls').append("<tr><td><label class='container_chk_lbl'><input type='checkbox' onchange='checkbox_val1(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val1"+room_counter+"[]' value='0'><span class='checkmark'></span></label><label class='container_chk_lbl_01'><input type='checkbox' onchange='checkbox_val2(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val2"+room_counter+"[]' value='0'><span class='checkmark'></span></label></td><td>"+sku+
+"</td><td>"+mod_color+" - "+sku+" - "+cabinet_label+"</td><!--<td>"+color+"</td>--><td>"+weight+" lbs</td><td>$"+cost+"</td><td><a href='javascript:void(0);' data-cost='"+cost+"'data-weight='"+weight+"' class='custom_cart_remove_cls_"+sku+"' ><i class='fa fa-times'></i></a></td><input type='hidden' name='product_sku"+room_counter+"[]' value='"+sku+"'><input type='hidden' name='product_ids"+room_counter+"[]' value='"+cabinet_id+"'><input type='hidden' name='product_weight"+room_counter+"[]' value='"+weight+"'><input type='hidden' name='product_name"+room_counter+"[]' value='"+cabinet_label+"'><input type='hidden' name='product_cost"+room_counter+"[]' class='select_product_cost' value='"+cost+"'><input type='hidden' name='product_count_cost"+room_counter+"[]' class='select_product_cost1' value='"+cost1+"'><input type='hidden' name='product_cabinets_id"+room_counter+"[]' value='"+cabinets_id+"'><input type='hidden' name='product_cabinets_color"+room_counter+"[]' value='"+color+"'><input type='hidden' name='product_cabinets_description"+room_counter+"[]' value='"+mod_color+" - "+sku+" - "+cabinet_label+"'></tr>");
+
+
+
+			$('#selected-cabinet-products-info').html("<div class='col-md-12' id='cabinet-product-info-sku-"+ sku +"'><div class='col-md-12'> <h3 class='box-title'>Product Details</h3> <div class='item'><strong>"+ cabinets_category + ":<br /></strong> " + cabinet_label +"<br/><strong>SKU:</strong> "+ sku +"<br/><strong>Weight:</strong> "+ weight +"<br/><strong>Cost:</strong> "+ cost +"<br/>"+ cabinets_description +"</div><div class='col-md-12'><img class='custom_hover_class custom_img_size_cls' src='"+ cabinets_image +"' style='max-width: 100%;margin:15px 0' data-toggle='modal' data-target='#exampleModal-"+ sku +"'></div><input type='hidden' name='product_description_val' value='"+ cabinets_description +"'></div></div>     <div class='modal fade' id='exampleModal-"+ sku +"' tabindex='-1' role='dialog' aria-labelledby='exampleModalLabel' aria-hidden='true'><div class='modal-dialog' role='document'><div class='modal-content'><div class='modal-header'><h3 class='modal-title' id='exampleModalLabel'>"+ cabinets_category + ": " + cabinet_label +"</h3><button type='button' class='close' data-dismiss='modal' aria-label='Close' style='margin-top: -30px;'><span aria-hidden='true'>&times;</span></button></div><div class='modal-body'><img src='"+ cabinets_image +"' width='100%'></div> <!-- <div class='modal-footer'><button type='button' class='btn btn-secondary' data-dismiss='modal'>Close</button></div> --> </div></div></div>");
+			
+			
+			var total = $(".custom_all_product_total").text();
+			var all_product_total = parseFloat(cost) + parseFloat(total);
+			$(".custom_all_product_total").html(all_product_total.toFixed(2));
+			$(".all_cart_total").val(all_product_total);
+			
+			var weights = $(".custom_all_product_weights").text();
+			var all_product_weights = parseInt(weight) + parseInt(weights);
+			$(".custom_all_product_weights").html(all_product_weights+" LBL");
+			$(".cart_product_weight").val(all_product_weights+" LBL");
+			
+			//Order Item Delete 
+
+			$(".custom_cart_remove_cls_"+sku+"").on('click',function(){ 
+				   $(".custom_cart_remove_cls_"+sku+"").prop('disabled', true);
+
+ 				// Cart Total Calculation
+				var cost1 = $(this).attr('data-cost');
+ 				var cartTotal = $(".custom_all_product_total").html();
+				var finalCartTotal = parseFloat(cartTotal - cost1); 
+				$(".custom_all_product_total").html(finalCartTotal.toFixed(2));
+  				$(".all_cart_total").val(finalCartTotal.toFixed(2));
+
+  				//Weight calculation
+				var weight = $(this).attr('data-weight');
+ 				var cartWeight = $(".cart_product_weight").val();
+ 				var finalCart= cartWeight.replace("LBL","");
+				var finalCartWeight = parseFloat(finalCart - weight); 
+				console.log(weight);
+				console.log(cartWeight);
+				console.log(finalCart);
+				console.log(finalCartWeight);
+				$(".custom_all_product_weights").html(finalCartWeight.toFixed(2));
+  				$(".cart_product_weight").val(finalCartWeight.toFixed(2));
+
+				/*if(all_total_cost > 0)
+				{
+					var remove_total_cost = parseFloat(all_total_cost - cost1);
+				}
+  				$(".all_cart_total").val(remove_total_cost.toFixed(2));
+				$(".custom_all_product_total").html(remove_total_cost.toFixed(2));
+				$(this).closest('tr').remove(); */
+				$(this).closest('tr').remove();
+				$('#cabinet-product-info-sku-'+sku).remove();
+			 });
+
+			}
+		});
+	 });
+	 /*$(document).ready(function(){
+		 $("#process_order_btn").click(function(e){
+			 
+		 });
+	 });*/
+
+
+	function checkvalidation_checkout(e) {
+		 
+		 var bill_to_name = $(".bill_to_name").val();
+		 var bill_to_address = $(".bill_to_address").val();
+		 var bill_to_email = $(".bill_to_email").val();
+		 var bill_to_phone = $(".bill_to_phone").val();
+		 
+		 var ship_to_name = $(".ship_to_name").val();
+		 var ship_to_address = $(".ship_to_address").val();
+		 var ship_to_email = $(".ship_to_email").val();
+		 var ship_to_phone = $(".ship_to_phone").val();
+		 
+		 
+		 var flag=0;
+
+		 
+		 if(bill_to_name == "")
+		 {
+			 $(".err_bill_to_name").html("");
+			 $(".err_bill_to_name").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_name").html("");
+		 }
+		 if(bill_to_address == "")
+		 {
+			 $(".err_bill_to_address").html("");
+			 $(".err_bill_to_address").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_address").html("");
+		 }
+		 if(bill_to_email == "")
+		 {
+			 $(".err_bill_to_email").html("");
+			 $(".err_bill_to_email").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_email").html("");
+		 }
+		 if(bill_to_phone == "")
+		 {
+			 $(".err_bill_to_phone").html("");
+			 $(".err_bill_to_phone").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_phone").html("");
+		 }
+		 
+		 if(ship_to_name == "")
+		 {
+			 $(".err_ship_to_name").html("");
+			 $(".err_ship_to_name").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_name").html("");
+		 }
+		 if(ship_to_address == "")
+		 {
+			 $(".err_ship_to_address").html("");
+			 $(".err_ship_to_address").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_address").html("");
+		 }
+		 if(ship_to_email == "")
+		 {
+			 $(".err_ship_to_email").html("");
+			 $(".err_ship_to_email").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_email").html("");
+		 }
+		 if(ship_to_phone == "")
+		 {
+			 $(".err_ship_to_phone").html("");
+			 $(".err_ship_to_phone").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_phone").html("");
+		 }
+		 
+		 
+		if(flag==1){
+			alert("Please Enter Required Value.");
+			e.preventDefault();
+		}
+		else
+		{
+			//-->$("#form_add_order").submit();
+		}
+
+
+	}
+
+
+	function checkvalidation(e) {
+		 var roomlabel = $("#roomlabel").val();
+
+		 
+		 var purchase_order_name = $(".purchase_order_name").val();
+		 var invoice_number = $(".invoice_number").val();
+		 var job_name = $(".job_name").val();
+		 var cart_tot = $(".all_cart_total").val();
+
+		 
+		 /*var inventory_val = $(".inventory_val").val();*/
+		 
+		 var flag=0;
+
+		 if(roomlabel == "")
+		 {
+			 $(".err_roomlabel").html("");
+			 $(".err_roomlabel").append("<span style='color:red;font-size:12px;'>Required Field</span>");
+			 flag=1;
+		 }else{
+			 $(".err_roomlabel").html("");
+		 }
+		 
+		 
+		 if(purchase_order_name == "")
+		 {
+			 $(".err_purchase_order_name").html("");
+			 $(".err_purchase_order_name").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_purchase_order_name").html("");
+		 }
+		 if(invoice_number == "")
+		 {
+			 $(".err_invoice_number").html("");
+			 $(".err_invoice_number").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_invoice_number").html("");
+		 }
+		 
+		 if(job_name == "")
+		 {
+			 $(".err_job_name").html("");
+			 $(".err_job_name").append("<span style='color:red;font-size:12px;'>Please enter Job Name.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_job_name").html("");
+		 }
+
+		 if(cart_tot == "")
+		 {
+			 $(".err_cart_tot").html("");
+			 $(".err_cart_tot").append("<span style='color:red;font-size:12px;'>Please add items into the cart.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_cart_tot").html("");
+		 }
+
+		 /*if(inventory_val == "")
+		 {
+			 $(".err_inventory_val").html("");
+			 $(".err_inventory_val").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_inventory_val").html("");
+		 }*/
+		 
+		 var tbody = $(".custom_display_select_val1");
+		 if (tbody.children().length == 0) {
+			$(".err_cart_value_select").html("");
+			 $(".err_cart_value_select").append("<span style='color:red;font-size:12px;'>Cart is Empty.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_cart_value_select").html("");
+		 }
+		 
+		if(flag==1){
+			alert("Please Enter Required Value.");
+
+			e.preventDefault();
+
+
+		}
+		else
+		{
+			$('#myQuoteModal').modal('show');
+			e.preventDefault();
+			//-->$("#form_add_order").submit();
+		 
+		}
+
+
+	}
+function checkvalidation_process(e) {
+		 var roomlabel = $("#roomlabel").val();
+
+		 
+		 var purchase_order_name = $(".purchase_order_name").val();
+		 var invoice_number = $(".invoice_number").val();
+		 var job_name = $(".job_name").val();
+		 var cart_tot = $(".all_cart_total").val();
+		 
+		 /*var inventory_val = $(".inventory_val").val();*/
+		 
+		 var flag=0;
+
+		 if(roomlabel == "")
+		 {
+			 $(".err_roomlabel").html("");
+			 $(".err_roomlabel").append("<span style='color:red;font-size:12px;'>Required Field</span>");
+			 flag=1;
+		 }else{
+			 $(".err_roomlabel").html("");
+		 }
+		 
+		 
+		 if(purchase_order_name == "")
+		 {
+			 $(".err_purchase_order_name").html("");
+			 $(".err_purchase_order_name").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_purchase_order_name").html("");
+		 }
+		 if(invoice_number == "")
+		 {
+			 $(".err_invoice_number").html("");
+			 $(".err_invoice_number").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_invoice_number").html("");
+		 }
+		 
+		 if(job_name == "")
+		 {
+			 $(".err_job_name").html("");
+			 $(".err_job_name").append("<span style='color:red;font-size:12px;'>Please enter Job Name.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_job_name").html("");
+		 }
+
+		 if(cart_tot == "")
+		 {
+			 $(".err_cart_tot").html("");
+			 $(".err_cart_tot").append("<span style='color:red;font-size:12px;'>Please add items into the cart.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_cart_tot").html("");
+		 }
+
+		 /*if(inventory_val == "")
+		 {
+			 $(".err_inventory_val").html("");
+			 $(".err_inventory_val").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_inventory_val").html("");
+		 }*/
+		 
+		 var tbody = $(".custom_display_select_val1");
+		 if (tbody.children().length == 0) {
+			$(".err_cart_value_select").html("");
+			 $(".err_cart_value_select").append("<span style='color:red;font-size:12px;'>Cart is Empty.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_cart_value_select").html("");
+		 }
+		 
+		if(flag==1){
+			alert("Please Enter Required Value.");
+
+			e.preventDefault();
+
+
+		}
+		else
+		{
+		 
+		}
+
+
+	}
+
+
+
+/*
+	function checkvalidation(e) {
+		 var roomlabel = $("#roomlabel").val();
+		 var bill_to_name = $(".bill_to_name").val();
+		 var bill_to_address = $(".bill_to_address").val();
+		 var bill_to_email = $(".bill_to_email").val();
+		 var bill_to_phone = $(".bill_to_phone").val();
+		 
+		 var ship_to_name = $(".ship_to_name").val();
+		 var ship_to_address = $(".ship_to_address").val();
+		 var ship_to_email = $(".ship_to_email").val();
+		 var ship_to_phone = $(".ship_to_phone").val();
+		 
+		 var purchase_order_name = $(".purchase_order_name").val();
+		 var invoice_number = $(".invoice_number").val();
+		 
+		 var inventory_val = $(".inventory_val").val();
+		 
+		 var flag=0;
+
+		 if(roomlabel == "")
+		 {
+			 $(".err_roomlabel").html("");
+			 $(".err_roomlabel").append("<span style='color:red;font-size:12px;'>Required Field</span>");
+			 flag=1;
+		 }else{
+			 $(".err_roomlabel").html("");
+		 }
+		 
+		 if(bill_to_name == "")
+		 {
+			 $(".err_bill_to_name").html("");
+			 $(".err_bill_to_name").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_name").html("");
+		 }
+		 if(bill_to_address == "")
+		 {
+			 $(".err_bill_to_address").html("");
+			 $(".err_bill_to_address").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_address").html("");
+		 }
+		 if(bill_to_email == "")
+		 {
+			 $(".err_bill_to_email").html("");
+			 $(".err_bill_to_email").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_email").html("");
+		 }
+		 if(bill_to_phone == "")
+		 {
+			 $(".err_bill_to_phone").html("");
+			 $(".err_bill_to_phone").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_bill_to_phone").html("");
+		 }
+		 
+		 if(ship_to_name == "")
+		 {
+			 $(".err_ship_to_name").html("");
+			 $(".err_ship_to_name").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_name").html("");
+		 }
+		 if(ship_to_address == "")
+		 {
+			 $(".err_ship_to_address").html("");
+			 $(".err_ship_to_address").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_address").html("");
+		 }
+		 if(ship_to_email == "")
+		 {
+			 $(".err_ship_to_email").html("");
+			 $(".err_ship_to_email").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_email").html("");
+		 }
+		 if(ship_to_phone == "")
+		 {
+			 $(".err_ship_to_phone").html("");
+			 $(".err_ship_to_phone").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_ship_to_phone").html("");
+		 }
+		 
+		 if(purchase_order_name == "")
+		 {
+			 $(".err_purchase_order_name").html("");
+			 $(".err_purchase_order_name").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_purchase_order_name").html("");
+		 }
+		 if(invoice_number == "")
+		 {
+			 $(".err_invoice_number").html("");
+			 $(".err_invoice_number").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_invoice_number").html("");
+		 }
+		 
+		 if(inventory_val == "")
+		 {
+			 $(".err_inventory_val").html("");
+			 $(".err_inventory_val").append("<span style='color:red;font-size:12px;'>Please Select Required Value.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_inventory_val").html("");
+		 }
+		 
+		 var tbody = $(".custom_display_select_val1");
+		 if (tbody.children().length == 0) {
+			$(".err_cart_value_select").html("");
+			 $(".err_cart_value_select").append("<span style='color:red;font-size:12px;'>Cart is Empty.</span>");
+			 flag=1;
+		 }else{
+			 $(".err_cart_value_select").html("");
+		 }
+		 
+		if(flag==1){
+			alert("Please Enter Required Value.");
+			e.preventDefault();
+		}
+		else
+		{
+			//-->$("#form_add_order").submit();
+		}
+
+
+	}*/
+	 $(document).ready(function()
+	 {
+		 //var x = 1;
+		 /* save quote to cart code */
+		 var val = $(".active").attr("data-value");
+		 	var x ="";
+		 	if(val){
+		 		x = val;
+		 	} else {
+			    x = 1;
+			}
+		  /* save quote to cart code */
+
+		$(".custom_add_more_btn").click(function(e)
+		{
+			var end = 500;
+			if(x < end)
+			{
+				x++;
+				$( ".custom_display_select_val1" ).after('<tbody class="custom_display_select_val'+x+' custom_room_cls" style="border-top:0px;" ondrop="drop(event)" ondragover="allowDrop(event)"><tr class="product_room_cls"><th class="room_lab_cls">Products</th><th><input type="text" name="roomlabel[]" data-attr="'+x+'" onclick="add_active_clas('+x+');" id="roomlabel" style="width: 84px;"><div class="err_roomlabel" style="font-weight: normal;"></div></th><th></th><th></th><th><button type="button" class="btn btn-default custom_remove_more_btn" onclick="remove_add_more_div('+x+');" data-attr="'+x+'">-</button></th></tr></tbody>');
+			}	
+		});
+	 });
+	function remove_add_more_div(cnt){
+	   var cost = [];
+	    var weight = [];
+	    $("input[name='product_cost" +cnt+ "[]']").map( function(key)
+	    {
+	    	cost.push($(this).val()); 
+		})
+		$("input[name='product_weight" +cnt+ "[]']").map( function(key)
+	    {
+	    	weight.push($(this).val()); 
+   		})	 
+ 		var costSum = sum(cost);
+ 		var weightSum = sum(weight);
+ 
+		var cartTotal = $(".custom_all_product_total").html();
+		var cartWeight = $(".cart_product_weight").val().replace("LBL","");
+		var finalCartTotal = parseFloat(cartTotal - costSum); 
+
+		var finalCartWeight = parseFloat(cartWeight - weightSum); 
+
+ 		 $(".custom_all_product_total").html(finalCartTotal.toFixed(2));
+		 $(".custom_all_product_weights").html(finalCartWeight.toFixed(2));
+  		// $(".custom_display_select_val"+1).addClass("active");
+
+  		 /* save quote to cart code */
+  		$(".all_cart_total").val(finalCartTotal);
+	    $(".cart_product_weight").val(finalCartWeight+" LBL");
+	     /* save quote to cart code */
+
+		jQuery(".custom_display_select_val"+cnt).remove(); 
+	}	
+	function sum(input){
+		if (toString.call(input) !== "[object Array]")
+			return false;
+		var total =  0;
+		for(var i=0;i<input.length;i++)
+		{                  
+			if(isNaN(input[i])){
+			continue;
+		}
+			total += Number(input[i]);
+		}
+		return total;
+	}
+	function add_active_clas(cnt)
+	{
+		$(".custom_room_cls").removeClass("active");
+		$(".custom_display_select_val"+cnt).addClass("active");
+ 
+		// $(".custom_display_select_val"+cnt).sortable();
+		 $(".custom_display_select_val"+cnt).sortable({
+		    items: 'tr',
+		  }).disableSelection();
+	}
+	/*function drop(sku,weight,cost,cabinets_id) 
+	{
+		var room_text = $('.active #roomlabel').val();
+		if (room_text == '')
+		{
+		 //-->alert('Room Label Is Required');	
+		$(".active .err_roomlabel").html("");	
+		 $(".err_roomlabel").html("");
+		 $(".active .err_roomlabel").append("<span style='color:red;font-size:12px;'>Required Field</span>");
+
+		}
+		else
+		{
+			$(".active .err_roomlabel").html("");	
+			$(".err_roomlabel").html("");
+		 
+			$('.active.custom_room_cls').append("<tr><td><label class='container_chk_lbl'><input type='checkbox'><span class='checkmark'></span></label></td><td><label class='container_chk_lbl_01'><input type='checkbox'><span class='checkmark'></span></label></td><td>"+sku+"</td><td>"+sku+"</td><td>"+weight+"</td><td>"+cost+"</td><td><a href='javascript:void(0);' data-cost='"+cost+"' class='custom_cart_remove_cls_"+sku+"' ><i class='fa fa-times'></i></a></td><td></td><input type='hidden' name='product_sku[]' value='"+sku+"'><input type='hidden' name='product_weight[]' value='"+weight+"'><input type='hidden' name='product_cost[]' class='select_product_cost' value='"+cost+"'><input type='hidden' name='product_cabinets_id[]' value='"+cabinets_id+"'></tr>");
+			
+			var total = $(".custom_all_product_total").text();
+			var all_product_total = parseInt(cost) + parseInt(total);
+			$(".custom_all_product_total").html(all_product_total);
+			$(".all_cart_total").val(all_product_total);
+			
+			$(".custom_cart_remove_cls_"+sku+"").on('click',function(){
+				var cost1 = $(this).attr('data-cost');
+				var all_total_cost = $(".all_cart_total").val();
+				var remove_total_cost = parseInt(all_total_cost) - parseInt(cost1);
+				$(".all_cart_total").val(remove_total_cost);
+				$(".custom_all_product_total").html(remove_total_cost);
+				$(this).closest('tr').remove(); 
+
+				$('#cabinet-product-info-sku-'+sku).remove();
+			 });
+		}	
+	}	*/
+	function dragStart(event,sku,weight,cost,cabinets_id,cost1) {
+	  event.dataTransfer.setData("sku", sku);
+	  event.dataTransfer.setData("weight", weight);
+	  event.dataTransfer.setData("cost", cost);
+	  event.dataTransfer.setData("cost1", cost1);
+	  event.dataTransfer.setData("cabinets_id", cabinets_id);
+	}
+
+	function dragEnd(event) {
+	}
+
+	function allowDrop(event) {
+	  event.preventDefault();
+	}
+
+	function drop(event) {
+	  event.preventDefault();
+	  var sku = event.dataTransfer.getData("sku");
+	  var weight = event.dataTransfer.getData("weight");
+	  var cost = event.dataTransfer.getData("cost");
+	  var cost1 = event.dataTransfer.getData("cost1");
+	  var cabinets_id = event.dataTransfer.getData("cabinets_id");
+	    
+		var room_text = $('.active #roomlabel').val();
+		if (room_text == '')
+		{
+		 //-->alert('Room Label Is Required');	
+		$(".active .err_roomlabel").html("");	
+		 $(".err_roomlabel").html("");
+		 $(".active .err_roomlabel").append("<span style='color:red;font-size:12px;'>Required Field</span>");
+
+		}
+		else
+		{
+			$(".active .err_roomlabel").html("");	
+			$(".err_roomlabel").html("");
+			
+			var room_counter = $('.active.custom_room_cls #roomlabel').attr("data-attr");
+
+			$('.active.custom_room_cls').append("<tr><td><label class='container_chk_lbl'><input type='checkbox' onchange='checkbox_val1(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val1"+room_counter+"[]' value='0'><span class='checkmark'></span></label><label class='container_chk_lbl_01'><input type='checkbox' onchange='checkbox_val2(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val2"+room_counter+"[]' value='0'><span class='checkmark'></span></label></td><td>"+sku+"</td><td>"+sku+"</td><td>"+weight+"</td><td>"+cost+"</td><td><a href='javascript:void(0);' data-cost='"+cost+"' class='custom_cart_remove_cls_"+sku+"' ><i class='fa fa-times'></i></a></td><td></td><input type='hidden' name='product_sku"+room_counter+"[]' value='"+sku+"'><input type='hidden' name='product_weight"+room_counter+"[]' value='"+weight+"'><input type='hidden' name='product_cost"+room_counter+"[]' class='select_product_cost' value='"+cost+"'><input type='hidden' name='product_count_cost1"+room_counter+"[]' class='select_product_cost1' value='"+cost1+"'><input type='hidden' name='product_cabinets_id"+room_counter+"[]' value='"+cabinets_id+"'></tr>");
+			
+			var total = $(".custom_all_product_total").text();
+			var all_product_total = parseFloat(cost) + parseFloat(total);
+			$(".custom_all_product_total").html(all_product_total.toFixed(2));
+			$(".all_cart_total").val(all_product_total);
+			
+			var weights = $(".custom_all_product_weights").text();
+			var all_product_weights = parseInt(weight) + parseInt(weights);
+			$(".custom_all_product_weights").html(all_product_weights+" LBL");
+			$(".cart_product_weight").val(all_product_weights+" LBL");
+			
+			$(".custom_cart_remove_cls_"+sku+"").on('click',function(){
+				var cost1 = $(this).attr('data-cost');
+				var all_total_cost = $(".all_cart_total").val();
+				var remove_total_cost = parseInt(all_total_cost) - parseInt(cost1);
+				
+				$(".all_cart_total").val(remove_total_cost);
+				$(".custom_all_product_total").html(remove_total_cost);
+				$(this).closest('tr').remove(); 
+
+				$('#cabinet-product-info-sku-'+sku).remove();
+			 });
+		}
+	}
+	
+	$(".ship_to_name").keyup(function(){
+		$('.custom_ship_to_address').css("display","block");
+	});
+	$(".ship_to_address").keyup(function(){
+		$('.custom_ship_to_email').css("display","block");
+	});
+	$(".ship_to_email").keyup(function(){
+		$('.custom_ship_to_phone').css("display","block");
+	});
+	
+	/*$('.checkbox_val1').on('change', function(){
+	   $(this).val($(this).attr('checked') ? 1 : 0);
+	});
+	$('.checkbox_val2').on('change', function(){
+	   $(this).val($(this).attr('checked') ? 1 : 0);
+	});*/
+	
+	function checkbox_val1(obj)
+	{
+		if ( $(obj).is(':checked') ) {
+			$(obj).next(".select_checkbox_val").val(1);
+		}
+		else {
+			$(obj).next(".select_checkbox_val").val(0);
+		}	
+	}
+	function checkbox_val2(obj)
+	{
+		if ( $(obj).is(':checked') ) {
+			$(obj).next(".select_checkbox_val").val(1);
+		}
+		else {
+			$(obj).next(".select_checkbox_val").val(0);
+		}	
+	}
+    </script>	
+	<script>
+		function claims_order() {
+			load_service_PopupBox1();
+		}
+		jQuery('.close-popup').click(function(){
+			unload_service_PopupBox1();
+					
+		});
+		jQuery('.shield').click( function(){
+			unload_service_PopupBox1();
+				 
+		});
+		function unload_service_PopupBox1() {    // TO Unload the Popupbox
+		   jQuery('#gift-wrap-option').fadeOut("slow");
+		   jQuery(".shield-engraving").css({ // this is just for style       
+				"opacity": "1" 
+			});
+		   jQuery(".shield-engraving").css({ // this is just for style       
+			   "display": "none"
+			});		
+		}   
+		function load_service_PopupBox1(){ 
+			jQuery('#gift-wrap-option').fadeIn("slow");
+			jQuery(".shield-engraving").css({ // this is just for style
+				"opacity": "0.59" 
+			});   
+			
+			 jQuery(".shield-engraving").css({ // this is just for style       
+			   "position": "fixed"
+			});	
+			 jQuery(".shield-engraving").css({ // this is just for style       
+			   "display": "block"
+			});	
+		}  
+		
+		$(".custom_camera_cls").click(function () {
+		  var attr_val = $(this).attr("data-attr");
+		  $("#"+attr_val).trigger('click');
+		});
+
+
+ 		      // $('.custom_room_cls').sortable(); 
+
+ 		   /*code by rishav for page change */
+ 
+			 $(document).ready(function(){
+			    $("a.confirm").click(function(e){
+			    	var val_name = $(".all_cart_total").val();
+			    	if(val_name >0){
+			        if(confirm('Would you like to save your Shopping Cart in My Quotes?')){
+			         $('#myQuoteModal').modal('show');
+			            e.preventDefault();
+			            return false;
+			        }
+			        return true;
+			    }
+			    });
+			});
+			
+			
+		/*code rishav rs for page change */ 
+
+		/*code start by rs for automatically bulletin open (04-06-20) */
+		    $(document).ready(function() {
+		        $(".auto_bulletin_opn_cls").click();
+		       
+		    });
+		/*code end by rs for automatically bulletin open (04-06-20) */
+
+
+	</script>
+
+	<script type="text/javascript">
+		$(function() {
+            $('.custom_claim_img').on('click', function() {
+                $('.imagepreview').attr('src', $(this).attr('src'));
+                $('#imagemodal').modal('show');   
+            });     
+		});
+	</script>
+	<!-- Code start for save quote data to cart by rs(13-07-2020) -->
+
+  <?php
+                    if($quote_data["room_data"]){
+                     $replaceString = array('"',']','[','LBL');
+                     $finalCartWeight = str_replace($replaceString,'', $quote_data["cart_product_weight"]);
+                     $all_total = 0;
+                     $all_weight = 0;
+                        $new_room_data = $quote_data["room_data"];
+                        $room_data = json_decode($room_data);
+                        $x = 1; ?>
+                        <script>
+                        var room_data = '<?php echo $new_room_data; ?>';
+                        var room_arr = [];
+                        var i=0;
+                         $.each(JSON.parse(room_data), function(ind, val){
+                           room_arr[i] = ind;
+                           i++
+                          }); 
+                         var length = room_arr.length;
+                        </script>
+                        <?php 
+                        foreach($room_data as $key => $val)
+                        { ?>
+                           <script>
+
+                           var x = "<?php echo $x; ?>";
+                           var room = "<?php echo $key; ?>";
+                 
+                           $('.custom_display_select_val'+x+' #roomlabel').val(room);  
+                                    $(".custom_room_cls").removeClass("active");
+                                    $(".custom_display_select_val"+x).addClass("active");
+                                      $(".custom_display_select_val"+x).sortable({
+                                            items: 'tr',
+                                          }).disableSelection();            
+                           x++;
+                           if(x == length+1){
+                              //return true;
+                          } else {
+                            $( ".custom_display_select_val1" ).after('<tbody data-value="'+x+'" class="custom_display_select_val'+x+' custom_room_cls" style="border-top:0px;" ondrop="drop(event)" ondragover="allowDrop(event)"><tr class="product_room_cls"><th class="room_lab_cls">Products</th><th><input type="text" name="roomlabel[]" data-attr="'+x+'" onclick="add_active_clas('+x+');" id="roomlabel" style="width: 84px;"><div class="err_roomlabel" style="font-weight: normal;"></div></th><th></th><th></th><th><button type="button" class="btn btn-default custom_remove_more_btn" onclick="remove_add_more_div('+x+');" data-attr="'+x+'">-</button></th></tr></tbody>');
+                          }
+                           </script>
+                           <?php
+                           $sku_val = $val->product_sku;
+                           $weight_val = $val->product_weight;
+                           $cost_val = $val->product_cost;
+                           $cabinets_id_val = $val->product_cabinets_id;
+                           $checkbox_val1 = $val->checkbox_val1;
+                           $checkbox_val2 = $val->checkbox_val2;
+                           $cabinet_name = $val->product_name;
+                           $cabinet_color = $val->product_cabinets_color;
+                           $cabinet_description = $val->product_cabinets_description; 
+                           $count_sku = count($sku_val);
+                           $cart_product = array();
+                           for($i=0;$i<$count_sku;$i++)
+                           {
+                              $cart_product[$i]['sku'] = $sku_val[$i];
+                              $cart_product[$i]['weight'] = $weight_val[$i];
+                              $cart_product[$i]['cost'] = $cost_val[$i];
+                              $cart_product[$i]['cabinets_id'] = $cabinets_id_val[$i];
+                              $cart_product[$i]['cabinet_name'] = $cabinet_name[$i];
+                              $cart_product[$i]['cabinet_color'] = $cabinet_color[$i];
+                              $cart_product[$i]['cabinet_description'] = $cabinet_description[$i];
+                              $cart_product[$i]['checkbox_val1'] = $checkbox_val1[$i];
+                              $cart_product[$i]['checkbox_val2'] = $checkbox_val2[$i];
+                           }
+                           
+                           foreach($cart_product as $cart_product1)
+                           {
+                              $all_total = $all_total + $cart_product1['cost'];
+                              $all_weight = $all_weight + $cart_product1['weight'];
+                              $q1="SELECT * from cabinets_product where sku = '".$cart_product1['sku']."'";
+                              $query1 =$this->db->query($q1);
+                              $results = $query1->result_array();
+                              ?>
+                                   <script>
+                                    var room_counter = "<?php echo $x; ?>";
+                                    var sku = "<?php echo $cart_product1['sku']; ?>";
+                                    var weight = "<?php echo $cart_product1['weight']; ?>";
+                                    var cost = "<?php echo $cart_product1['cost']; ?>";
+                                    var cabinet_id = "<?php echo $cart_product1['cabinets_id']; ?>";
+                                    var checkbox_val1 = "<?php echo $cart_product1['checkbox_val1']; ?>";
+                                    var checkbox_val2 ="<?php echo $cart_product1['checkbox_val2']; ?>";
+                                    var cabinet_label = "<?php echo $cart_product1['cabinet_name']; ?>";
+                                    var mod_color = "<?php echo $cart_product1['cabinet_color']; ?>";
+                                    var cabinet_description = "<?php echo $cart_product1['cabinet_description']; ?>";
+                                    
+                                    $('.active.custom_room_cls').append("<tr><td><label class='container_chk_lbl'><input type='checkbox' onchange='checkbox_val1(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val1"+room_counter+"[]' value='0'><span class='checkmark'></span></label><label class='container_chk_lbl_01'><input type='checkbox' onchange='checkbox_val2(this)'><input type='hidden' class='select_checkbox_val' name='checkbox_val2"+room_counter+"[]' value='0'><span class='checkmark'></span></label></td><td>"+sku+
+"</td><td>"+mod_color+" - "+sku+" - "+cabinet_label+"</td><!--<td>"+mod_color+"</td>--><td>"+weight+" lbs</td><td>$"+cost+"</td><td><a href='javascript:void(0);' data-cost='"+cost+"'data-weight='"+weight+"' class='custom_cart_remove_cls_"+sku+"' ><i class='fa fa-times'></i></a></td><input type='hidden' name='product_sku"+room_counter+"[]' value='"+sku+"'><input type='hidden' name='product_ids"+room_counter+"[]' value='"+cabinet_id+"'><input type='hidden' name='product_weight"+room_counter+"[]' value='"+weight+"'><input type='hidden' name='product_name"+room_counter+"[]' value='"+cabinet_label+"'><input type='hidden' name='product_cost"+room_counter+"[]' class='select_product_cost' value='"+cost+"'><input type='hidden' name='product_count_cost"+room_counter+"[]' class='select_product_cost1' value='"+cost+"'><input type='hidden' name='product_cabinets_id"+room_counter+"[]' value='"+cabinet_id+"'><input type='hidden' name='product_cabinets_color"+room_counter+"[]' value='"+mod_color+"'><input type='hidden' name='product_cabinets_description"+room_counter+"[]' value='"+cabinet_description+"'></tr>");
+
+      var total = $(".custom_all_product_total").text();
+      var all_product_total = parseFloat(cost) + parseFloat(total);
+      $(".custom_all_product_total").html(all_product_total.toFixed(2));
+      $(".all_cart_total").val(all_product_total);
+      
+      var weights = $(".custom_all_product_weights").text();
+      var all_product_weights = parseInt(weight) + parseInt(weights);
+      $(".custom_all_product_weights").html(all_product_weights+" LBL");
+      $(".cart_product_weight").val(all_product_weights+" LBL");
+
+            $(".custom_cart_remove_cls_"+sku+"").on('click',function(){ 
+               $(".custom_cart_remove_cls_"+sku+"").prop('disabled', true);
+
+            // Cart Total Calculation
+            var cost1 = $(this).attr('data-cost');
+            console.log(cost1);
+            var cartTotal = $(".custom_all_product_total").html();
+            var finalCartTotal = parseFloat(cartTotal - cost1); 
+            $(".custom_all_product_total").html(finalCartTotal.toFixed(2));
+            $(".all_cart_total").val(finalCartTotal.toFixed(2));
+
+            //Weight calculation
+            var weight = $(this).attr('data-weight');
+            console.log(weight);
+            var cartWeight = $(".cart_product_weight").val();
+            var finalCart= cartWeight.replace("LBL","");
+            var finalCartWeight = parseFloat(finalCart - weight); 
+            $(".custom_all_product_weights").html(finalCartWeight.toFixed(2)+" LBL");
+            $(".cart_product_weight").val(finalCartWeight.toFixed(2));
+
+            /*if(all_total_cost > 0)
+            {
+               var remove_total_cost = parseFloat(all_total_cost - cost1);
+            }
+            $(".all_cart_total").val(remove_total_cost.toFixed(2));
+            $(".custom_all_product_total").html(remove_total_cost.toFixed(2));
+            $(this).closest('tr').remove(); */
+            $(this).closest('tr').remove();
+            $('#cabinet-product-info-sku-'+sku).remove();
+         });
+
+
+                              </script> 
+                                
+                              <?php
+                           }
+                     $x++;   
+                     } 
+
+                    } ?> 
+
+        <!-- Code End for save quote data to cart by rs(13-07-2020) -->
+
+  </body>
+</html>

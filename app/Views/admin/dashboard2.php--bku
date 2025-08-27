@@ -1,0 +1,471 @@
+
+
+<style type="text/css">
+   .small-box {
+   border-radius: .25rem;
+   box-shadow: 0 0 1px rgba(0,0,0,.125),0 1px 3px rgba(0,0,0,.2);
+   display: block;
+   margin-bottom: 20px;
+   position: relative;
+   }
+   .small-box h3, .small-box p {
+   z-index: 5;
+   }
+   .small-box > .inner {
+   padding: 10px;
+   }
+   .small-box .icon {
+   color: rgba(0,0,0,.15);
+   z-index: 0;
+   }
+   .small-box .icon > i {
+   position: absolute;
+   right: 15px;
+   transition: all .3s linear;
+   }
+   .small-box .icon > i {
+   font-size: 55px;
+   top: 20px;
+   }
+   .inner {color:#000;text-decoration:none}
+    a:hover{color:#000;text-decoration:none}
+</style>
+<h2>Dashboard</h2>
+<!-- order enhanced list 12-10-2022 -->
+<h4 class="title-dashboard">Last Five Order Tracker Details </h4>
+<div class="table-responsive ">
+	<table class="table table-bordered table-hover table-striped">
+		<thead>
+			<tr>
+				<th>Notes Title</th>
+				<th>DOS Check</th>
+				<th>Customer Name</th>
+				<th>Job Name</th>
+				<th>SC#</th>
+				<th>Order #</th>
+				<th>Quickbook Invoice</th>
+				<th>SC Quote</th>
+				<th>Vendor</th>
+				<th>Customer Paid</th>
+				<th>Team Has Paid</th>
+				<th>Sale Order </th>
+				<th>Subtotal</th>
+				<th>Discount</th>
+				<th>Fuel </th>
+				<th>ASBL </th>
+				<th>Tax</th>
+				<th>Miscellaneous </th>
+				<th>Ship </th>
+				<th>Delivery </th>
+				<th>cc charge</th>
+				<th>Margin </th>
+			</tr>
+		</thead>
+		<tbody>
+         <?php 
+        foreach($lastFiveEnhancedDetails as $value)
+		{
+            $shipping = $value['shipping'];
+            if(!empty($value['shipping'])){
+               $value['shipping'] = "$".number_format($value['shipping'],2);
+            }else{
+               $value['shipping'] = '-';
+            }
+            $tax = $value['tax'];
+            if($value['tax']!= "Exempted"){
+               $value['tax'] = "$".number_format($value['tax'],2);
+            }
+            if($value['sc_id'] == ""){
+               $value['sc_id'] = "N/A";
+            }	
+			?>
+			<tr>
+				<input type="hidden" class="order_id" name="order_id" value="<?php echo $value['order_number']; ?>">
+				<td>
+					<select name="stock_check_status" onchange="setHint(this)">   
+						<option <?php echo ($value['stock_check_status'] == '7')?'selected': ''; ?> value="7">Stock check</option>
+						<option <?php echo ($value['stock_check_status'] == '8')?'selected': ''; ?> value="8">All in stock</option>
+						<option <?php echo ($value['stock_check_status'] == '9')?'selected': ''; ?> value="9">Missing items</option>
+						<option <?php echo ($value['stock_check_status'] == '10')?'selected': ''; ?> value="10">Trans#</option>
+						<option <?php echo ($value['stock_check_status'] == '11')?'selected': ''; ?> value="11" >QBPO#</option>
+						<option <?php echo ($value['stock_check_status'] == '12')?'selected': ''; ?> value="12" >Conf Client Pay</option>
+						<option <?php echo ($value['stock_check_status'] == '13')?'selected': ''; ?> value="13" >Q#</option>
+						<option <?php echo ($value['stock_check_status'] == '14')?'selected': ''; ?> value="14" >PaySL</option>
+						<option <?php echo ($value['stock_check_status'] == '15')?'selected': ''; ?> value="15" >Pay Artstar</option>
+						<option <?php echo ($value['stock_check_status'] == '16')?'selected': ''; ?> value="16" >SO#</option>
+						<option <?php echo ($value['stock_check_status'] == '2')?'selected': ''; ?> value="2" >Assemble</option>
+						<option <?php echo ($value['stock_check_status'] == '17')?'selected': ''; ?> value="17" >PU Date</option>
+						<option <?php echo ($value['stock_check_status'] == '6')?'selected': ''; ?> value="6" >BOL</option>
+						<option <?php echo ($value['stock_check_status'] == '3')?'selected': ''; ?> value="3" >Deliver</option>
+						<option <?php echo ($value['stock_check_status'] == '1')?'selected': ''; ?> value="1" >Pending</option>
+						<option <?php echo ($value['stock_check_status'] == '4')?'selected': ''; ?> value="4" >Complete</option>
+						<option <?php echo ($value['stock_check_status'] == '5')?'selected': ''; ?> value="5" >Cancel</option>
+					</select>
+				</td>
+				<td>
+					<?php echo $value['created_at']; ?>
+				</td>
+				<td><?php echo $value['customer']; ?></td>
+				<td></td>
+				<td>
+					<a href="<?php echo base_url() ?>admin/order_enhanced_details_edit/<?php echo $value['sc_id']; ?>"><?php echo $value['sc_id']; ?></a>
+				</td>
+				<td>
+					<?php if($value['order_number'] != 'N/A')
+					{?>
+					 <a href="<?php echo base_url() ?>admin/main_admin_view_full_order_details/<?php echo $value['order_number']; ?>"><?php echo $value['order_number']; ?></a>
+					<?php 
+					}
+					else
+					{
+						echo $value['order_number'];
+						
+					} ?>
+				</td>
+				<td><?php echo $value['quickbooks_number']; ?></td>
+				<td><input type="text" name="input_check_quote" value=""></td>
+				<td><?php echo !empty($value['vendor']) ? $value['vendor'] : '-'; ?></td>
+				<td>
+					YES&nbsp;&nbsp;<input type="radio" name="customer_paid" value="Yes">&nbsp;&nbsp;| &nbsp;&nbsp;
+					NO&nbsp;&nbsp;<input type="radio" name="customer_paid" value="No">
+				</td>
+				<td>
+					YES&nbsp;&nbsp;<input type="radio" name="team_paid" value="Yes">&nbsp;&nbsp;| &nbsp;&nbsp;
+					NO&nbsp;&nbsp;<input type="radio" name="team_paid" value="No">
+				</td>
+				<td><input type="text" name="sale_order" value=""></td>
+				<td><?php echo $value['order_amount']; ?></td>
+				<td></td>
+				<td></td>
+				<td></td>
+				<td><?php echo $value['tax']; ?></td>
+				<td><input type="text" name="miscellaneous" value=""></td>
+				<td><input type="text" name="Ship" value=""></td>
+				<td><input type="text" name="Delivery" value=""></td>
+				<td></td>
+				<?php $margin = 0;
+				$color = 'red';
+				if(!empty($value['vendor_amount'])){
+					$sale_price = is_numeric($value['customer_paid']) ? $value['customer_paid'] : 0;
+					$vendor_amount = is_numeric($value['vendor_amount']) ? $value['vendor_amount'] : 0;
+					$tax = is_numeric($tax) ? $tax : 0;
+					$assembly = is_numeric($value['assembly']) ? $value['assembly'] : 0;
+					$shipping = is_numeric($shipping) ? $shipping : 0;
+					$payment_fee = is_numeric($value['payment_fee']) ? $value['payment_fee'] : 0;
+					$fuel_charges = is_numeric($value['fuel_charges']) ? $value['fuel_charges'] : 0;
+					$cost_price = ($vendor_amount+$tax+$assembly+$shipping+$payment_fee+$fuel_charges);
+					$profit = $sale_price - $cost_price;
+					$profit_percentage = (floatval($profit)/floatval($cost_price))*100;
+					$margin = $profit;
+					if($profit_percentage >= 20){
+						$color = 'green';
+					}
+				} 
+			   ?>
+				<td style="color:white;background-color:<?php echo $color;?>">
+					<?php echo "$".number_format($margin,2); ?>
+				</td>
+			</tr>
+         <?php 
+		} ?>
+		</tbody>
+	</table>
+</div>
+<!-- order enhanced list 12-10-2022 -->
+<div class="row">
+   <div class="col-lg-3 col-6">
+      <!-- small box -->
+<a href="<?php echo base_url('admin/user_listing?type=un-approved');?>">
+      <div class="small-box bg-warning">
+         <div class="inner">
+            <h3 ><b><?php echo isset($nonApproved) ? $nonApproved : '0'; ?></b></h3>
+            <p><b>Un-Approved User</b></p>
+         </div>
+         <div class="icon">
+            <i class="fa fa-address-book-o" aria-hidden="true"></i>
+         </div>
+         <!-- <a href="" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a> -->
+      </div>
+</a>
+   </div>
+   <!-- ./col -->
+   <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <a href="<?php echo base_url('admin/user_listing?type=approved');?>">
+
+      <div class="small-box bg-danger">
+         <div class="inner">
+            <h3><b><?php echo isset($approvedUser) ? $approvedUser : "0";?></b></h3>
+            <p><b>Approved User </b></p>
+         </div>
+         <div class="icon">
+            <i class="fa fa-user" aria-hidden="true"></i>
+         </div>
+         <!-- <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a> -->
+      </div>
+   </a>
+   </div>
+   <div class="clearfix"></div>
+	  <!-- ./col -->
+	  <?php /* ?>
+   <h2 style='margin-left: 15px;'>Total Sale</h2>
+   <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <a href="<?php echo base_url('admin/order_list');?>">
+      <div class="small-box bg-warning">
+         <div class="inner">
+            <h3><b><?php echo isset($totalSell) ? "$".$totalSell : "$0";?></b></h3>
+            <p><b>Total Sale</b></p>
+         </div>
+         <div class="icon">
+            <i class="fa fa-money" aria-hidden="true"></i>
+         </div>
+         <!-- <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a> -->
+      </div>
+   </a>
+
+   </div>  
+   <!-- ./col -->
+   <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <a href="<?php echo base_url('admin/order_list');?>">
+      <div class="small-box bg-danger">
+         <div class="inner">
+            <h3><b><?php echo isset($quarterlySell) ? "$".$quarterlySell : "$0";?></b> &nbsp;</h3>
+            <p><b>Last Quarter Sale</b></p>
+         </div>
+         <div class="icon">
+            <i class="fa fa-money" aria-hidden="true"></i>
+         </div>
+         <!--  <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a> -->
+      </div>
+   </a>
+   </div>
+     <!-- ./col -->
+   <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <a href="<?php echo base_url('admin/order_list');?>">
+      <div class="small-box bg-info">
+         <div class="inner">
+            <h3><b><?php echo isset($monthlySell) ? "$".$monthlySell : "$0";?></b> &nbsp;</h3>
+            <p><b>Last Month Sale</b></p>
+         </div>
+         <div class="icon">
+            <i class="fa fa-money" aria-hidden="true"></i>
+         </div>
+         <!--  <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a> -->
+      </div>
+   </a>
+   </div>
+   <!-- ./col -->
+     
+   <div class="col-lg-3 col-6">
+      <!-- small box -->
+      <a href="<?php echo base_url('admin/order_list');?>">
+      <div class="small-box bg-success">
+         <div class="inner">
+            <h3><b><?php echo isset($weeklySell) ? "$".$weeklySell : "$0";?></b> &nbsp;</h3>
+            <p><b>Last Week Sale</b></p>
+         </div>
+         <div class="icon">
+            <i class="fa fa-money" aria-hidden="true"></i>
+         </div>
+         <!--  <a href="#" class="small-box-footer">More info <i class="fas fa-arrow-circle-right"></i></a> -->
+      </div>
+   </a>
+   </div>
+   
+   <!-- ./col -->
+
+   <div class="clearfix"></div>
+   
+   <!-- ./col -->
+   <?php 
+    $i =1;
+	$className ="";
+	$CatalgueWiseSaleSorted = array();
+	foreach($CatalgueWiseSale as $ky => $vl){  // Loop for sorting sale types
+		if(!array_key_exists('Total Sale', $vl)){
+			$CatalgueWiseSaleSorted[$ky][$ky.' Total Sale'] = 0;
+		} else {
+			$CatalgueWiseSaleSorted[$ky][$ky.' Total Sale'] = $vl['Total Sale'];
+		}	
+		if(!array_key_exists('Last Quarter Sale', $vl)){
+			$CatalgueWiseSaleSorted[$ky][$ky.' Last Quarter Sale'] = 0;
+		} else {
+			$CatalgueWiseSaleSorted[$ky][$ky.' Last Quarter Sale'] = $vl['Last Quarter Sale'];
+		}
+		if(!array_key_exists('Last Month Sale', $vl)){
+			$CatalgueWiseSaleSorted[$ky][$ky.' Last Month Sale'] = 0;
+		} else {
+			$CatalgueWiseSaleSorted[$ky][$ky.' Last Month Sale'] = $vl['Last Month Sale'];
+		}
+		if(!array_key_exists('Last Week Sale', $vl)){
+			$CatalgueWiseSaleSorted[$ky][$ky.' Last Week Sale'] = 0;
+		} else {
+			$CatalgueWiseSaleSorted[$ky][$ky.' Last Week Sale'] = $vl['Last Week Sale'];
+		}
+	}	
+	
+	$catalogDataOthers = $CatalgueWiseSaleSorted['Others'];
+	unset($CatalgueWiseSaleSorted['Others']);
+	$CatalgueWiseSaleSorted['Others'] = $catalogDataOthers;
+	
+	foreach($CatalgueWiseSaleSorted as $key => $val){
+	  $i =1;
+	  echo "<div class='clearfix'></div>";
+	  foreach($val as $k => $v){
+		  if($i == 1){
+			  $className ="bg-warning";
+		  } else if($i == 2){
+			  $className ="bg-danger";
+		  }	else if($i == 3){
+			  $className ="bg-info";
+		  }	else {
+			  $className ="bg-success";
+		  }
+          $price = isset($v) ? $v : "0";
+   ?>
+	   <div class="col-lg-3 col-6">
+		  <!-- small box -->
+		  <a href="<?php echo base_url('admin/order_list');?>">
+		  <div class="small-box <?php echo $className;?>">
+			 <div class="inner">
+				<h3><b><?php echo "$". number_format($price,2);?></b>&nbsp;</h3>
+				<p class="sale_heading"><b><?php echo $k; ?></b></p>
+			 </div>
+			 <div class="icon">
+				<i class="fa fa-money" aria-hidden="true"></i>
+			 </div>
+		  </div>
+	   </a>
+
+	   </div>
+	<?php  $i++; } } ?>
+	<?php */ ?>
+   <!-- ./col -->
+</div>
+<!--<h4>Last Five Orders </h4>-->
+<div class="table-responsive ">
+   <table class="table table-bordered table-hover table-striped">
+      <thead>
+         <tr>
+            <th>Order ID</th>
+            <th>Transaction ID</th>
+            <th>Customer Name</th>
+            <th>Customer Type</th>
+            <th>Customer Email</th>
+            <th>Order Weight</th>
+            <th>Order Amount</th>
+            <th>Order Status</th>
+            <th>Order Date</th>
+         </tr>
+      </thead>
+      <tbody>
+         <?php 
+         foreach($lastFiveOrder as $val){
+                  $replaceString = array('"',']','[');
+                  $orderRes = getOrderDetail($val['id']);
+                  $name =  str_replace($replaceString,"",$orderRes[0]['bill_to_name']);   
+                  $email =  str_replace($replaceString,"",$orderRes[0]['bill_to_email']);
+
+                  if($val['affiliate_id'] > 0){
+                     $userDetails = getUserDetail($val['affiliate_id']);
+                     $user_type = $userDetails[0]->user_type;
+                  }
+                  else
+                  {
+                     $user_type = $val['user_type'];
+                  }
+
+                  if($user_type == "affiliate" || $user_type == "sub-affiliate"){
+                     $user_type = "Customer";
+                  }
+ ?>
+         <tr>
+            <td><?php echo $val['id'];?></td>
+            <td><?php echo $val['transaction_pro_id'];?></td>
+            <td><?php echo ucwords($name);?></td>
+            <td><?php echo ucwords($user_type);?></td>
+            <td><?php echo $email;?></td>
+            <td><?php echo str_replace('LBL',"lbs",str_replace($replaceString,'', $val['cart_product_weight']));?></td>
+            <td><?php echo "$".number_format($val['order_amount'], 2);?></td>
+            <td><?php echo $val['status'];?></td>
+            <td><?php echo formatted_date($val['created_at']);?></td>
+         </tr>
+         <?php } ?>
+      </tbody>
+   </table>
+</div>
+
+<script>
+function setHint(element) {
+	
+	var row = $(element).closest('tr');
+    
+    // Get the selected value of the dropdown
+    var selectedValue = $(element).val();
+    
+    // Get the order ID from the hidden input in the same row
+    var orderId = row.find('.order_id').val(); 
+	var td = $(element).closest('td');
+
+    // Show loader (e.g., simple text or spinner) in the same <td>
+    var loader = '<span class="loader">Loading...</span>';
+    td.append(loader);
+    // Perform the AJAX request to save the data in CodeIgniter
+    $.ajax({
+        url: '/admin/updateSet',  // URL to your CodeIgniter controller
+        type: 'POST',
+        data: { stock_check_status: selectedValue, order_id: orderId },  // Send selected value and order ID
+        success: function(response) {
+            // Handle successful response
+            console.log('Order status updated successfully!');
+        },
+        error: function(error) {
+            // Handle error
+            console.log('Error updating order status.');
+        },
+        complete: function() {
+            // Remove loader once the request is complete
+            td.find('.loader').remove();
+        }
+    });
+}
+	document.addEventListener("DOMContentLoaded", function() {
+		document.querySelectorAll('input[name="radio"]').forEach((radio) => {
+			radio.addEventListener('change', (event) => {
+				alert("ssdds");
+				var row = event.closest('tr');
+				const selectedOption = event.target.value;
+				var td = $(element).closest('td');
+				var orderId = row.find('.order_id').val();
+				// Show loader (e.g., simple text or spinner) in the same <td>
+				var loader = '<span class="loader"></span>';
+				td.append(loader);
+				
+				console.log(`Selected Radio: ${selectedOption}`);
+			   sendDataToServer(selectedOption,orderId);
+			});
+		});
+	});
+	function sendDataToServer(selectedOption,orderId)
+	{
+		alert(selectedOption);  
+	}
+</script>
+<style>
+.loader {
+    border: 4px solid #f3f3f3; /* Light grey */
+    border-top: 4px solid #3498db; /* Blue */
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>

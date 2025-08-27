@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Team Cabinets | <?php echo $title;?></title>
+    <meta content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' name='viewport'>
+    <!-- Bootstrap 3.3.2 -->
+    <link href="<?php echo base_url(); ?>assets/new_design/bootstrap/css/bootstrap.min.css" rel="stylesheet" type="text/css" />    
+    <!-- FontAwesome 4.3.0 -->
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet" type="text/css" />    
+    <!-- Theme style -->
+    <link href="<?php echo base_url(); ?>assets/new_design/dist/css/AdminLTE.min.css" rel="stylesheet" type="text/css" />
+    <!-- AdminLTE Skins. Choose a skin from the css/skins 
+         folder instead of downloading all of them to reduce the load. -->
+    <link href="<?php echo base_url(); ?>assets/new_design/dist/css/skins/_all-skins.min.css" rel="stylesheet" type="text/css" />
+	<!-- DATA TABLES -->
+    <link href="<?php echo base_url(); ?>assets/new_design/plugins/datatables/dataTables.bootstrap.css" rel="stylesheet" type="text/css" />
+  </head>
+  <style>
+  .space-1{padding: 0 20px;}
+  .welcome-name{font-size: 18px;  display: inline-block;}
+  .logo{height: 123px !important;}
+  /*.logo img{width: 85px;height: auto;padding: 8px 0;}*/
+  .logo img {
+    height: auto;
+    padding: 8px 0;
+    max-height: 120px;
+    max-width: 190px !important;
+  }
+  .navbar-nav>li>a{padding-top: 15px;padding-bottom: 15px;}
+  .main-sidebar, .left-side{padding-top: 122px;}
+  .main-header .sidebar-toggle:before {
+		content: "\f104" !important;
+  }
+  .sidebar-collapse .main-header .sidebar-toggle:before {
+		content: "\f105" !important;
+	}
+	nav.navbar.navbar-static-top{height: 50px;}
+	.main-header>.navbar{margin-left:0px;}
+	.sidebar-collapse .custom_toggle_cls{display:block !important;}
+  .asterisk{color:red;}
+  </style>
+  <?php
+		ini_set('display_errors','off');
+		if (session()->get('logged_in.username')) {
+		    
+			if (session()->get('logged_in.role') == "admin") 
+			{ 
+				return redirect()->to('admin/dashboard');
+			}
+		}
+    $user_id = session()->get('logged_in.userid');
+    $adminModel = new \App\Models\Admin_Model();
+    $commonModel = new \App\Models\Common_Model(); 
+
+    $user_data = $adminModel->get_user_info_by_id($user_id);
+
+    $orderData['table'] = "my_orders as o"; 
+    $orderData['order_by'] = "o.created_at"; 
+    $orderData['order_type'] = "DESC"; 
+    $orderData['limit'] = "1"; 
+    $orderData['where'] = array('o.user_id' => $user_id);
+    $orderData['join'] = array('user_register as u' => 'o.user_id = u.id');
+    $orderData['fields'] = "o.status";
+    $orderdata['format'] = "row";
+    $lastOrder = $commonModel->SelectData($orderData); 
+
+    if($user_data->user_type == "affiliate" || $user_data->user_type == "sub-affiliate"){
+        $user_type = "Customer";
+    } else {
+        $user_type = $user_data->user_type;
+    }
+
+       $link = $_SERVER['PHP_SELF'];
+        //$link = current_url(); 
+        $segment = explode('/',$link);
+        $rev_segment = array_reverse($segment);
+        //$url = $this->request->uri->getSegment(2);
+        $url = service('request')->getUri()->getSegment(2);    
+
+	?>
+  <body class="skin-blue">
+    <div class="wrapper">
+      
+      <header class="main-header">
+		
+        <!-- Header Navbar: style can be found in header.less -->
+        <nav class="navbar navbar-static-top" role="navigation">
+          <!-- Sidebar toggle button-->
+          <!--<a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+            <span class="sr-only">Toggle navigation</span>
+          </a>-->
+
+
+            <span ="info" style ="margin-left:248px; color:white;"> <span class=" welcome-name" style="padding-top:10px;"> <?php echo "Welcome " . $user_data->first_name .' '. $user_data->last_name .' (' .ucwords($user_type) .')';?>
+    <?php if(!empty($lastOrder)){?><span class="space-1"> | </span>
+      <?php echo "Your last order status is : ". $lastOrder[0]['status'];?> </span>
+      <?php } ?></span>
+   
+          <div class="navbar-custom-menu">
+ 
+            <ul class="nav navbar-nav">
+              <!-- Messages: style can be found in dropdown.less-->
+              <li class="dropdown messages-menu">
+                 <a href="#myModal" data-toggle="modal">
+                  
+                  <span>Help for Order</span>
+                </a>
+               </li>
+               <?php if($url =="insert_new_order") { ?>
+			       <li class="dropdown messages-menu">
+                <a href="<?php echo site_url('admin/select_catalogue'); ?>"  class="dropdown-toggle confirm">Create An Order</a>
+              </li>
+              <li class="dropdown messages-menu">
+                <a href="<?php echo site_url('admin/logout'); ?>"  class="dropdown-toggle confirm">Logout</a>
+              </li>
+              <?php } else { ?>
+              <li class="dropdown messages-menu">
+                <a href="<?php echo site_url('admin/select_catalogue'); ?>" class="dropdown-toggle">Create An Order</a>
+              </li>
+              <li class="dropdown messages-menu">
+                <a href="<?php echo site_url('admin/logout'); ?>" class="dropdown-toggle" onclick="return confirm('Are you sure you want to logout?')">Logout</a>
+              </li>
+              <?php } ?>
+            </ul>
+          </div>
+        </nav>
+      </header>
+      <!-- end modal -->
+<div id="myModal" class="modal fade" role="dialog" >
+    <!-- modal-dialog -->
+    <div class="modal-dialog">
+        <!-- modal-content -->    
+        <div class="modal-content">
+            <!-- modal-header -->
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title">Order Query Form</h4>
+            </div>
+            <!-- end modal-header -->
+            <!-- modal-body -->
+            <div class="modal-body">
+                 <div class="statusMsg"></div>
+                 <div>
+                  <form role="form">
+                      <div class="form-group">
+                          <label for="inputName">Subject<span class="asterisk"> *</span></label>
+                          <input type="text" class="form-control" id="subject" required placeholder="Enter Subject"/>
+                      </div>
+                     
+                      <div class="form-group">
+                          <label for="inputMessage">Message<span class="asterisk"> *</span></label>
+                          <textarea class="form-control" id="inputMessage" required placeholder="Enter your message"></textarea>
+                      </div>
+                  </form>
+                </div>
+            </div>
+            <!-- end modal-body -->
+            <!-- modal-footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary submitBtn" onclick="submitContactForm()">Submit</button>
+            </div>
+            <!-- end modal-footer -->
+        </div>
+    <!-- end modal-content -->
+    </div>
+    <!-- end modal-dialog -->
+</div>
+<!-- end modal -->
+
+<script type="text/javascript">
+$(document).ready(function () {
+
+    $('.open').click(function () {
+        $('#myModal').modal('show'); // popup #myModal id modal
+    });
+    $('.close').click(function () {
+      $('#myModal').modal('hide'); // close #myModal id modal
+    });
+    $('.toggle').click(function () {
+        $('#myModal').modal('toggle');
+    });
+
+});
+
+function submitContactForm(){
+    var subject = $('#subject').val();
+    var message = $('#inputMessage').val();
+    var url = "<?php echo base_url('admin/user_query');?>";
+    if(subject.trim() == '' ){
+      $('.statusMsg').html('<span style="color:red;">Please enter your subject.</p>');
+        $('#subject').focus();
+        return false;
+    }
+    else if(message.trim() == '' ){
+      $('.statusMsg').html('<span style="color:red;">Please enter your message.</p>');
+       $('#inputMessage').focus();
+        return false;
+    }else{
+   //console.log(url);
+      $.ajax({
+              type:'POST',
+              url:url,
+              data:'subject='+subject+'&message='+message,
+              dataType: 'json', 
+              beforeSend: function () {
+                  $('.submitBtn').attr("disabled","disabled");
+                  $('.modal-body').css('opacity', '.5');
+              },
+              success:function(msg){
+                  if(msg.status == true){
+                      $('#subject').val('');
+                      $('#inputMessage').val('');
+                      $('.statusMsg').html('<span style="color:green;">Thanks for contacting us, we\'ll get back to you soon.</p>');
+                  }else{
+                      $('.statusMsg').html('<span style="color:red;">Some problem occurred, please try again.</span>');
+                  }
+                  //$('.statusMsg').fadeOut(5000);
+                  setTimeout(function() {$('.statusMsg').html('');}, 5000);
+                  setTimeout(function() {$('#myModal').modal('hide');}, 4500);
+                  $('.submitBtn').removeAttr("disabled");
+                  $('.modal-body').css('opacity', '');
+              }
+          });
+    }
+}
+
+
+
+  
+    
+
+</script>

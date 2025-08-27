@@ -1,0 +1,27 @@
+<?php
+
+function pr($var)
+{
+	echo "<pre>";
+	return print_r($var);
+}
+function formatted_date($date)
+{
+	return date('M, d Y',strtotime($date));
+}
+
+ function random_char($num_chars) {
+
+    $chars = array(
+    '?', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '[', ']', '{', '}', '|', ';', '/', '=', '+'
+    );
+
+    shuffle($chars);
+    $token = '';
+
+    for ($i = 0; $i < $num_chars; $i++){ // <-- $num_chars instead of $len
+        $token .= $chars[mt_rand(0, $num_chars)];
+    }
+
+    return $token;
+}

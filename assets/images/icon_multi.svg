@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 45">
+  <defs>
+    <style>
+      .cls-1, .cls-2 {
+        stroke-width: .25px;
+      }
+
+      .cls-1, .cls-2, .cls-3 {
+        stroke: #e46725;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-1, .cls-3 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: none;
+      }
+
+      .cls-3 {
+        stroke-linecap: round;
+        stroke-width: .5px;
+      }
+
+      .cls-4 {
+        fill: #e46725;
+      }
+    </style>
+  </defs>
+  <g>
+    <rect class="cls-1" x="3.46" y="2.5" width="40" height="40" rx="1.38" ry="1.38"/>
+    <g>
+      <rect class="cls-1" x="8.86" y="7.9" width="29.2" height="29.2" rx="1.38" ry="1.38"/>
+      <line class="cls-3" x1="12.23" y1="12.46" x2="34.69" y2="12.46"/>
+      <line class="cls-3" x1="12.23" y1="18.55" x2="34.69" y2="18.55"/>
+      <line class="cls-3" x1="12.23" y1="24.63" x2="34.69" y2="24.63"/>
+      <line class="cls-3" x1="12.23" y1="30.71" x2="34.69" y2="30.71"/>
+    </g>
+  </g>
+  <g>
+    <circle class="cls-1" cx="35.08" cy="34.08" r="6.08"/>
+    <g>
+      <rect class="cls-4" x="31.24" y="30.49" width="6.93" height="2.17" rx=".5" ry=".5"/>
+      <rect class="cls-4" x="30.91" y="35.19" width="3.78" height=".72" rx=".36" ry=".36"/>
+      <rect class="cls-4" x="35.48" y="37.51" width="3.78" height=".72" rx=".36" ry=".36"/>
+      <path class="cls-2" d="m35.09,32.65c0,.84-.04.63.66,2.17.33.72,1.65.39,1.65,1.44v1.44"/>
+      <path class="cls-2" d="m35.09,32.65c0,.48.04.36-.66,1.24-.33.41-1.65.22-1.65.83v.83"/>
+    </g>
+  </g>
+</svg>

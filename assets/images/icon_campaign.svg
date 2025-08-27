@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 45">
+  <defs>
+    <style>
+      .cls-1 {
+        stroke-width: .25px;
+      }
+
+      .cls-1, .cls-2 {
+        fill: #fff;
+        stroke: #e46725;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-2 {
+        stroke-linecap: round;
+        stroke-width: .5px;
+      }
+    </style>
+  </defs>
+  <rect class="cls-1" x="3.42" y="2.7" width="40" height="40" rx="1.38" ry="1.38"/>
+  <g>
+    <rect class="cls-1" x="8.82" y="8.1" width="29.2" height="29.2" rx="1.38" ry="1.38"/>
+    <line class="cls-2" x1="12.19" y1="12.66" x2="34.65" y2="12.66"/>
+    <line class="cls-2" x1="12.19" y1="18.75" x2="34.65" y2="18.75"/>
+    <line class="cls-2" x1="12.19" y1="24.83" x2="34.65" y2="24.83"/>
+    <line class="cls-2" x1="12.19" y1="30.91" x2="34.65" y2="30.91"/>
+  </g>
+</svg>

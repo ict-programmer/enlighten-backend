@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 47 45">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+        stroke-width: .25px;
+      }
+
+      .cls-1, .cls-2 {
+        stroke: #e46725;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-2 {
+        fill: none;
+        stroke-linecap: round;
+      }
+
+      .cls-3 {
+        fill: #e46725;
+        font-family: Bahnschrift-Bold, Bahnschrift;
+        font-size: 18px;
+        font-variation-settings: 'wght' 700, 'wdth' 100;
+        font-weight: 700;
+      }
+    </style>
+  </defs>
+  <rect class="cls-1" x="3.18" y="2.26" width="40" height="40" rx="1.38" ry="1.38"/>
+  <g>
+    <rect class="cls-1" x="8.07" y="7.66" width="29.2" height="29.2" rx="1.38" ry="1.38"/>
+    <g>
+      <line class="cls-2" x1="24.28" y1="12.28" x2="10.32" y2="12.28"/>
+      <path class="cls-2" d="m24.28,12.28c0,7.72-6.24,13.96-13.96,13.96"/>
+      <path class="cls-2" d="m14.82,15.74c0,4.4,3.66,7.96,8.19,7.96"/>
+      <line class="cls-2" x1="16.67" y1="9.74" x2="16.67" y2="13.55"/>
+    </g>
+    <text class="cls-3" transform="translate(23.81 30.73)"><tspan x="0" y="0">A</tspan></text>
+  </g>
+</svg>
